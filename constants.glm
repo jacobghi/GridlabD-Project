@@ -1,0 +1,97 @@
+// ============================================================
+// EE 5/430 - Analytical Methods for Power Systems
+// Term Project: Load Modeling Using GridLAB-D
+//
+// Shared Project Constants
+// ============================================================
+
+
+// ============================================================
+// 1. HOUSEHOLD ZIP LOAD PARAMETERS
+// ============================================================
+
+// Task 1 baseline: 100% constant power
+// All three fractions must sum to 1.0.
+
+#define ZIP_Z=0.0
+#define ZIP_I=0.0
+#define ZIP_P=1.0
+
+// Common lagging power factor
+#define LOAD_PF=0.95
+
+
+// ============================================================
+// 2. RESIDENTIAL SERVICE PARAMETERS
+// ============================================================
+
+// Nominal line-to-neutral voltage (V)
+// Line-to-line voltage is 240 V.
+
+#define SERVICE_VOLTAGE=120
+
+// Triplex service line length (ft)
+#define SERVICE_LENGTH=0
+
+
+// ============================================================
+// 3. SHARED DISTRIBUTION TRANSFORMER
+// ============================================================
+
+// Initial transformer rating from the starter model (kVA)
+#define TRANSFORMER_KVA=400
+
+// Transformer nominal voltages (V)
+#define TRANSFORMER_PRIMARY_VOLTAGE=2400
+#define TRANSFORMER_SECONDARY_VOLTAGE=120
+
+// Transformer per-unit impedance
+#define TRANSFORMER_R=0.01
+#define TRANSFORMER_X=0.06
+
+
+// ============================================================
+// 4. ELECTRIC WATER HEATER PARAMETERS
+// ============================================================
+
+// Tank volume (gallons)
+#define WH_VOLUME=50
+
+// Thermostat temperature setpoint (degF)
+#define WH_SETPOINT=120
+
+// Thermostat deadband (degF)
+#define WH_DEADBAND=2
+
+// Heating element capacity (kW)
+#define WH_CAPACITY=4.5
+
+// Inlet water temperature (degF)
+#define WH_INLET_TEMP=60
+
+// Tank thermal conductance (Btu/h/degF)
+#define WH_UA=3.3
+
+
+// ============================================================
+// 5. INITIAL THERMAL CONDITIONS
+// ============================================================
+
+// Initial water heater tank temperature (degF)
+#define WH_INITIAL_TEMP=120
+
+// Initial house air and thermal mass temperature (degF)
+#define HOUSE_INITIAL_TEMP=72
+
+
+// ============================================================
+// 6. MEASUREMENT AND RECORDING PARAMETERS
+// ============================================================
+
+// Recorder sampling interval (seconds)
+#define RECORD_INTERVAL=60
+
+
+// ============================================================
+// END OF PROJECT CONSTANTS
+// ============================================================

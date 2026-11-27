@@ -1,0 +1,105 @@
+// ============================================================
+// HOUSE 2 - RESIDENTIAL SERVICE
+// Task 1: Residential Load Modeling
+// ============================================================
+
+
+// 1. SERVICE METER
+
+object triplex_meter {
+    name mr_meter2;
+    phases CS;
+    nominal_voltage 120;
+}
+
+
+// 2. SERVICE CONNECTION
+
+object triplex_line {
+    name house2_service;
+    phases CS;
+    from secondary_node;
+    to mr_meter2;
+    length 0;
+    configuration triplex_line_config;
+}
+
+
+// 3. HOUSEHOLD ELECTRICAL LOAD
+
+object triplex_load {
+    name house2_load;
+    parent mr_meter2;
+    phases CS;
+    nominal_voltage 120;
+
+    base_power_12 0;
+
+    // ZIP load fractions
+    impedance_fraction_12 ${ZIP_Z};
+    current_fraction_12 ${ZIP_I};
+    power_fraction_12 ${ZIP_P};
+
+    // Power factors
+    impedance_pf_12 ${LOAD_PF};
+    current_pf_12 ${LOAD_PF};
+    power_pf_12 ${LOAD_PF};
+
+    // Household electrical demand
+    object player {
+        property base_power_12;
+        file "Inputs/players/house2_power.csv";
+        loop 0;
+    };
+}
+
+
+// 4. RESIDENTIAL HOST
+
+object house {
+    name house2;
+    parent mr_meter2;
+
+    // Disable HVAC consumption
+    heating_system_type NONE;
+    cooling_system_type NONE;
+    auxiliary_system_type NONE;
+
+    // Initial thermal conditions
+    air_temperature ${HOUSE_INITIAL_TEMP};
+    mass_temperature ${HOUSE_INITIAL_TEMP};
+
+
+    // 5. ELECTRIC WATER HEATER
+
+    object waterheater {
+        name waterheater2;
+
+        location INSIDE;
+        heat_mode ELECTRIC;
+
+        // Water heater parameters
+        tank_volume ${WH_VOLUME};
+        tank_setpoint ${WH_SETPOINT};
+        thermostat_deadband ${WH_DEADBAND};
+        heating_element_capacity ${WH_CAPACITY};
+        inlet_water_temperature ${WH_INLET_TEMP};
+        tank_UA ${WH_UA};
+
+        // Initial conditions
+        temperature ${WH_INITIAL_TEMP};
+        water_demand 0;
+
+        // Water demand profile in gpm
+        object player {
+            property water_demand;
+            file "Inputs/players/house2_water.csv";
+            loop 0;
+        };
+    };
+}
+
+
+// ============================================================
+// END OF HOUSE 2
+// ============================================================
