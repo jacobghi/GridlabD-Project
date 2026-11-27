@@ -1,0 +1,74 @@
+// ============================================================
+// EE 5/430 - Analytical Methods for Power Systems
+// Term Project: Load Modeling Using GridLAB-D
+//
+// Main Simulation File
+// ============================================================
+
+
+// ============================================================
+// 1. SIMULATION SETTINGS
+// ============================================================
+
+#set profiler=1
+
+module tape;
+
+module powerflow {
+    solver_method NR;
+};
+
+module generators;
+
+module residential {
+    implicit_enduses NONE;
+};
+
+
+// ============================================================
+// 2. SIMULATION CLOCK
+// ============================================================
+
+clock {
+    timezone PST8PDT;
+    timestamp '2025-09-01 00:00:00 PDT';
+    stoptime '2025-09-02 00:00:00 PDT';
+}
+
+
+// ============================================================
+// 3. PROJECT CONSTANTS
+// ============================================================
+
+#include "constants.glm"
+
+
+// ============================================================
+// 4. DISTRIBUTION NETWORK
+// ============================================================
+
+#include "line_configs.glm"
+#include "primary_topology.glm"
+#include "substation_transformer.glm"
+#include "shared_transformer.glm"
+
+
+// ============================================================
+// 5. RESIDENTIAL LOADS
+// ============================================================
+
+#include "house1.glm"
+#include "house2.glm"
+#include "house3.glm"
+
+
+// ============================================================
+// 6. MEASUREMENT AND DATA RECORDING
+// ============================================================
+
+#include "recorders.glm"
+
+
+// ============================================================
+// END OF MAIN SIMULATION FILE
+// ============================================================
