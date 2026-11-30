@@ -1,0 +1,2 @@
+case,transformer_rating_kva,peak_input_kva,peak_loading_percent,peak_time,overload_duration_minutes,minimum_service_voltage_pu,maximum_service_voltage_pu,input_energy_kwh,service_energy_kwh,energy_difference_kwh,loading_pass,voltage_pass,overall_pass,first_violation_time
+"Z=0, I=0, P=1",400.0,11.072999205718432,2.768249801429608,2025-09-01 21:01:00,0.0,0.9995083333333333,1.0005458333333332,44.86206418333333,44.85813251666667,0.003931666666659339,True,True,True,
