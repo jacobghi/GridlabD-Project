@@ -1,0 +1,64 @@
+// ============================================================
+// EE 5/430 - Analytical Methods for Power Systems
+// Term Project: Load Modeling Using GridLAB-D
+//
+// File: substation_transformer.glm
+// ============================================================
+
+
+// ============================================================
+// 1. SUBSTATION TRANSFORMER CONFIGURATION
+// ============================================================
+
+// Three-phase step-down transformer
+// Rated power: 6000 kVA
+// Primary voltage: 12.47 kV line-to-line
+// Secondary voltage: 4.16 kV line-to-line
+
+object transformer_configuration {
+    name XFC400;
+
+    connect_type 2;
+
+    power_rating 6000;
+
+    primary_voltage 12470;
+    secondary_voltage 4160;
+
+    resistance 0.01;
+    reactance 0.06;
+}
+
+
+// ============================================================
+// 2. SUBSTATION SECONDARY METER
+// ============================================================
+
+object meter {
+    name substation_meter;
+
+    phases ABCN;
+
+    nominal_voltage 2401.777;
+}
+
+
+// ============================================================
+// 3. SUBSTATION TRANSFORMER
+// ============================================================
+
+object transformer {
+    name substation_transformer;
+
+    phases A|B|C;
+
+    from Node2;
+    to substation_meter;
+
+    configuration XFC400;
+}
+
+
+// ============================================================
+// END OF SUBSTATION_TRANSFORMER.GLM
+// ============================================================

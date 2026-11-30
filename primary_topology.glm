@@ -1,0 +1,152 @@
+// ============================================================
+// EE 5/430 - Analytical Methods for Power Systems
+// Term Project: Load Modeling Using GridLAB-D
+//
+// File: primary_topology.glm
+// ============================================================
+
+
+// ============================================================
+// 1. PRIMARY SOURCE - SWING BUS
+// ============================================================
+
+// Nominal system voltage:
+// 12.47 kV line-to-line
+// 7.199558 kV line-to-neutral
+
+object node {
+    name Node1;
+
+    bustype SWING;
+    phases A|B|C;
+
+    voltage_A +7199.558+0.000j;
+    voltage_B -3599.779-6235.000j;
+    voltage_C -3599.779+6235.000j;
+
+    nominal_voltage 7199.558;
+}
+
+
+// ============================================================
+// 2. SUBSTATION PRIMARY NODE
+// ============================================================
+
+object node {
+    name Node2;
+
+    phases A|B|C;
+
+    voltage_A +7199.558+0.000j;
+    voltage_B -3599.779-6235.000j;
+    voltage_C -3599.779+6235.000j;
+
+    nominal_voltage 7199.558;
+}
+
+
+// ============================================================
+// 3. PRIMARY OVERHEAD LINE
+// ============================================================
+
+// Connects the swing bus to the substation transformer.
+
+object overhead_line {
+    name Link12;
+
+    phases A|B|C;
+
+    from Node1;
+    to Node2;
+
+    length 2000;
+
+    configuration LC300;
+
+    nominal_voltage 7199.558;
+}
+
+
+// ============================================================
+// 4. DISTRIBUTION FEEDER NODE 3
+// ============================================================
+
+// Nominal system voltage:
+// 4.16 kV line-to-line
+// Approximately 2.402 kV line-to-neutral
+
+object node {
+    name Node3;
+
+    phases A|B|C;
+
+    voltage_A +2401.777+0.000j;
+    voltage_B -1200.889-2080.000j;
+    voltage_C -1200.889+2080.000j;
+
+    nominal_voltage 2401.777;
+}
+
+
+// ============================================================
+// 5. DISTRIBUTION FEEDER NODE 4
+// ============================================================
+
+// Connection point for the shared residential transformer.
+
+object node {
+    name Node4;
+
+    phases A|B|C;
+
+    voltage_A +2401.777+0.000j;
+    voltage_B -1200.889-2080.000j;
+    voltage_C -1200.889+2080.000j;
+
+    nominal_voltage 2401.777;
+}
+
+
+// ============================================================
+// 6. SUBSTATION TO NODE 3
+// ============================================================
+
+object overhead_line {
+    name branch;
+
+    phases A|B|C;
+
+    from substation_meter;
+    to Node3;
+
+    length 2000;
+
+    configuration LC300;
+
+    nominal_voltage 2401.777;
+}
+
+
+// ============================================================
+// 7. NODE 3 TO NODE 4
+// ============================================================
+
+object overhead_line {
+    name branch1;
+
+    phases A|B|C;
+
+    from Node3;
+    to Node4;
+
+    length 2000;
+
+    configuration LC300;
+
+    nominal_voltage 2401.777;
+}
+
+
+// ============================================================
+// END OF PRIMARY_TOPOLOGY.GLM
+// ============================================================

@@ -1,0 +1,73 @@
+// ============================================================
+// EE 5/430 - Analytical Methods for Power Systems
+// Term Project: Load Modeling Using GridLAB-D
+//
+// File: shared_transformer.glm
+// ============================================================
+
+
+// ============================================================
+// 1. SHARED DISTRIBUTION TRANSFORMER CONFIGURATION
+// ============================================================
+
+// Single-phase center-tapped transformer.
+// Connected to Phase C of the primary distribution feeder.
+//
+// Initial rating: 400 kVA
+// Final rating will be determined in Task 3.
+//
+// All transformer parameters are defined in constants.glm.
+
+object transformer_configuration {
+    name PoleTop;
+
+    connect_type SINGLE_PHASE_CENTER_TAPPED;
+
+    power_rating ${TRANSFORMER_KVA};
+    powerC_rating ${TRANSFORMER_KVA};
+
+    primary_voltage ${TRANSFORMER_PRIMARY_VOLTAGE};
+    secondary_voltage ${TRANSFORMER_SECONDARY_VOLTAGE};
+
+    resistance ${TRANSFORMER_R};
+    reactance ${TRANSFORMER_X};
+}
+
+
+// ============================================================
+// 2. COMMON RESIDENTIAL SECONDARY NODE
+// ============================================================
+
+// Common 120/240 V split-phase connection.
+// All three residential service meters connect to this node.
+
+object triplex_node {
+    name secondary_node;
+
+    phases CS;
+
+    nominal_voltage ${SERVICE_VOLTAGE};
+}
+
+
+// ============================================================
+// 3. SHARED RESIDENTIAL DISTRIBUTION TRANSFORMER
+// ============================================================
+
+// Supplies House 1, House 2, and House 3 in parallel.
+
+object transformer {
+    name split_boi;
+
+    phases CS;
+
+    from Node4;
+    to secondary_node;
+
+    configuration PoleTop;
+}
+
+
+// ============================================================
+// END OF SHARED_TRANSFORMER.GLM
+// ============================================================

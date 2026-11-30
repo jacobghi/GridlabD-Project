@@ -1,0 +1,115 @@
+// ============================================================
+// EE 5/430 - Analytical Methods for Power Systems
+// Term Project: Load Modeling Using GridLAB-D
+//
+// File: recorders.glm
+// ============================================================
+
+
+// ============================================================
+// 1. HOUSE 1 RECORDERS
+// ============================================================
+
+// Household electrical demand excluding water heating
+
+object recorder {
+    parent house1_load;
+    property base_power_12,power_12;
+    interval ${RECORD_INTERVAL};
+    file "Outputs/house1_load.csv";
+}
+
+
+// Combined residential service measurements
+
+object recorder {
+    parent mr_meter1;
+    property voltage_1,voltage_2,voltage_12,measured_current_1,measured_current_2,measured_real_power,measured_reactive_power;
+    interval ${RECORD_INTERVAL};
+    file "Outputs/house1_meter.csv";
+}
+
+
+// Electric water heater measurements
+
+object recorder {
+    parent waterheater1;
+    property water_demand,temperature,actual_load;
+    interval ${RECORD_INTERVAL};
+    file "Outputs/house1_waterheater.csv";
+}
+
+
+// ============================================================
+// 2. HOUSE 2 RECORDERS
+// ============================================================
+
+object recorder {
+    parent house2_load;
+    property base_power_12,power_12;
+    interval ${RECORD_INTERVAL};
+    file "Outputs/house2_load.csv";
+}
+
+
+object recorder {
+    parent mr_meter2;
+    property voltage_1,voltage_2,voltage_12,measured_current_1,measured_current_2,measured_real_power,measured_reactive_power;
+    interval ${RECORD_INTERVAL};
+    file "Outputs/house2_meter.csv";
+}
+
+
+object recorder {
+    parent waterheater2;
+    property water_demand,temperature,actual_load;
+    interval ${RECORD_INTERVAL};
+    file "Outputs/house2_waterheater.csv";
+}
+
+
+// ============================================================
+// 3. HOUSE 3 RECORDERS
+// ============================================================
+
+object recorder {
+    parent house3_load;
+    property base_power_12,power_12;
+    interval ${RECORD_INTERVAL};
+    file "Outputs/house3_load.csv";
+}
+
+
+object recorder {
+    parent mr_meter3;
+    property voltage_1,voltage_2,voltage_12,measured_current_1,measured_current_2,measured_real_power,measured_reactive_power;
+    interval ${RECORD_INTERVAL};
+    file "Outputs/house3_meter.csv";
+}
+
+
+object recorder {
+    parent waterheater3;
+    property water_demand,temperature,actual_load;
+    interval ${RECORD_INTERVAL};
+    file "Outputs/house3_waterheater.csv";
+}
+
+
+// ============================================================
+// 4. SHARED DISTRIBUTION TRANSFORMER
+// ============================================================
+
+// Record input and output complex power and phase-C currents.
+
+object recorder {
+    parent split_boi;
+    property power_in,power_out,current_in_C,current_out_C;
+    interval ${RECORD_INTERVAL};
+    file "Outputs/distribution_transformer.csv";
+}
+
+
+// ============================================================
+// END OF RECORDERS.GLM
+// ============================================================
