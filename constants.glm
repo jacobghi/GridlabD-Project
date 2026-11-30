@@ -20,6 +20,13 @@
 // Common lagging power factor
 #define LOAD_PF=0.95
 
+// ============================================================
+// SIMULATION CASE AND OUTPUT DIRECTORY
+// ============================================================
+
+#define CASE_NAME=constant_power
+#define OUTPUT_DIR=Outputs/constant_power/400kVA
+
 
 // ============================================================
 // 2. RESIDENTIAL SERVICE PARAMETERS

@@ -1,3 +1,4 @@
+
 # ============================================================
 # EE 5/430 - Analytical Methods for Power Systems
 # Term Project: Load Modeling Using GridLAB-D
@@ -5,10 +6,14 @@
 # File: generate_plots.py
 #
 # Purpose:
-#   Read GridLAB-D recorder output.
-#   Validate and align simulation timestamps.
-#   Generate residential and transformer plots.
-#   Calculate demand, energy and voltage summaries.
+#   1. Read GridLAB-D recorder CSV files.
+#   2. Validate simulation timestamps and data.
+#   3. Generate individual residential load graphs.
+#   4. Generate transformer loading and current graphs.
+#   5. Compare transformer and residential demand.
+#   6. Calculate daily energy and peak demand.
+#   7. Export processed data and summary tables.
+#   8. Separate results by ZIP case and transformer rating.
 # ============================================================
 
 import argparse
@@ -16,6 +21,7 @@ import csv
 import re
 import cmath
 import math
+
 from pathlib import Path
 
 import numpy as np
@@ -25,120 +31,191 @@ import matplotlib.dates as mdates
 
 
 # ============================================================
-# 1. PROJECT DIRECTORY CONFIGURATION
+# 1. PROJECT DIRECTORIES AND CONSTANTS
 # ============================================================
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-OUTPUT_DIR = PROJECT_ROOT / "Outputs"
-PLAYER_DIR = PROJECT_ROOT / "Inputs" / "players"
+CONSTANTS_FILE = PROJECT_ROOT / "constants.glm"
 
-PLOT_DIR = OUTPUT_DIR / "Plots"
+PLAYERS_DIR = PROJECT_ROOT / "Inputs" / "players"
 
 
-# ============================================================
-# 2. SIMULATION PARAMETERS
-# ============================================================
+def read_glm_define(name):
+    """Read a macro value from constants.glm."""
 
-START_TIME = pd.Timestamp("2025-09-01 00:00:00")
-STOP_TIME = pd.Timestamp("2025-09-02 00:00:00")
+    content = CONSTANTS_FILE.read_text(encoding="utf-8")
 
-SAMPLE_INTERVAL = 60
+    pattern = (
+        rf"^\s*#define\s+{re.escape(name)}"
+        rf"\s*=\s*([^\s;]+)"
+    )
 
-EXPECTED_TIMESTAMPS = pd.date_range(
-    start=START_TIME,
-    end=STOP_TIME,
-    freq=f"{SAMPLE_INTERVAL}s",
-    inclusive="left"
+    match = re.search(pattern, content, re.MULTILINE)
+
+    if match is None:
+        raise ValueError(
+            f"Missing constant in constants.glm: {name}"
+        )
+
+    return match.group(1).strip('"')
+
+
+# Active ZIP configuration
+
+ZIP_Z = float(read_glm_define("ZIP_Z"))
+ZIP_I = float(read_glm_define("ZIP_I"))
+ZIP_P = float(read_glm_define("ZIP_P"))
+
+LOAD_PF = float(read_glm_define("LOAD_PF"))
+
+CASE_NAME = read_glm_define("CASE_NAME")
+
+TRANSFORMER_KVA = float(
+    read_glm_define("TRANSFORMER_KVA")
 )
 
-EXPECTED_ROWS = len(EXPECTED_TIMESTAMPS)
+SERVICE_VOLTAGE = float(
+    read_glm_define("SERVICE_VOLTAGE")
+)
 
-HOUSE_NUMBERS = [1, 2, 3]
+WH_SETPOINT = float(
+    read_glm_define("WH_SETPOINT")
+)
 
-POWER_FACTOR = 0.95
+RECORD_INTERVAL = int(
+    float(read_glm_define("RECORD_INTERVAL"))
+)
 
-NOMINAL_VOLTAGE_LN = 120.0
-NOMINAL_VOLTAGE_LL = 240.0
+
+# Output directories
+
+OUTPUT_DIR = PROJECT_ROOT / read_glm_define("OUTPUT_DIR")
+
+PLOTS_DIR = OUTPUT_DIR / "Plots"
+
+PLOTS_DIR.mkdir(parents=True, exist_ok=True)
+
+
+# ZIP case label
+
+ZIP_LABEL = (
+    f"Z={ZIP_Z:g}, "
+    f"I={ZIP_I:g}, "
+    f"P={ZIP_P:g}"
+)
+
+
+# Voltage limits
 
 VOLTAGE_MIN_PU = 0.95
 VOLTAGE_MAX_PU = 1.05
 
 
-# ============================================================
-# 3. READ PROJECT CONSTANTS
-# ============================================================
+# Simulation time settings
 
-def read_constant(name):
+SIM_START = pd.Timestamp("2025-09-01 00:00:00")
 
-    constants_path = PROJECT_ROOT / "constants.glm"
+SIM_STOP = pd.Timestamp("2025-09-02 00:00:00")
 
-    pattern = (
-        rf"^\s*#define\s+{re.escape(name)}"
-        rf"\s*=\s*([+-]?\d+(?:\.\d+)?)"
-    )
+TIMEZONE = "America/Los_Angeles"
 
-    with constants_path.open("r", encoding="utf-8") as file:
+DT_HOURS = RECORD_INTERVAL / 3600.0
 
-        for line in file:
+DT_MINUTES = RECORD_INTERVAL / 60.0
 
-            match = re.match(pattern, line)
+EXPECTED_INDEX = pd.date_range(
+    start=SIM_START,
+    end=SIM_STOP,
+    freq=f"{RECORD_INTERVAL}s",
+    inclusive="left"
+)
 
-            if match:
-                return float(match.group(1))
+EXPECTED_SAMPLES = len(EXPECTED_INDEX)
 
+
+# Validate configuration
+
+if not np.isclose(ZIP_Z + ZIP_I + ZIP_P, 1.0):
+    raise ValueError("ZIP fractions must sum to 1.")
+
+if min(ZIP_Z, ZIP_I, ZIP_P) < 0:
+    raise ValueError("ZIP fractions cannot be negative.")
+
+if not 0 < LOAD_PF <= 1:
+    raise ValueError("Invalid household power factor.")
+
+if TRANSFORMER_KVA <= 0:
+    raise ValueError("Transformer rating must be positive.")
+
+if SERVICE_VOLTAGE <= 0:
+    raise ValueError("Service voltage must be positive.")
+
+if RECORD_INTERVAL != 60:
     raise ValueError(
-        f"Constant {name} not found in constants.glm"
+        "The project requires one-minute recorder data."
     )
 
 
 # ============================================================
-# 4. CONVERT GRIDLAB-D COMPLEX NUMBERS
+# 2. COMPLEX NUMBER PARSER
 # ============================================================
 
 def parse_complex(value):
+    """
+    Convert GridLAB-D complex numbers to Python complex numbers.
 
-    text = str(value).strip().lower()
-    text = text.replace(" ", "")
-    text = text.replace("i", "j")
+    Supported formats include:
+        120+0j
+        120+0i
+        120+30d
+        120+0.5236r
+        120
+    """
 
-    # GridLAB-D may represent complex numbers in polar form.
-    # d = angle in degrees
-    # r = angle in radians
+    if isinstance(value, (int, float, complex, np.number)):
 
-    if text.endswith(("d", "r")):
-
-        polar_pattern = (
-            r"([+-]?(?:\d+\.?\d*|\.\d+)"
-            r"(?:e[+-]?\d+)?)"
-            r"([+-](?:\d+\.?\d*|\.\d+)"
-            r"(?:e[+-]?\d+)?)([dr])"
-        )
-
-        match = re.fullmatch(polar_pattern, text)
-
-        if match is None:
-            raise ValueError(
-                f"Invalid polar complex value: {value}"
-            )
-
-        magnitude = float(match.group(1))
-        angle = float(match.group(2))
-
-        if match.group(3) == "d":
-            angle = math.radians(angle)
-
-        result = cmath.rect(magnitude, angle)
+        result = complex(value)
 
     else:
 
-        try:
-            result = complex(text)
+        value = str(value).strip().lower()
 
-        except ValueError:
-            raise ValueError(
-                f"Invalid complex value: {value}"
+        value = value.replace(" ", "")
+        value = value.replace("i", "j")
+
+        if value.endswith(("d", "r")):
+
+            number = (
+                r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)"
+                r"(?:[eE][+-]?\d+)?"
             )
+
+            pattern = (
+                rf"^({number})"
+                rf"([+-](?:\d+(?:\.\d*)?|\.\d+)"
+                rf"(?:[eE][+-]?\d+)?)"
+                rf"([dr])$"
+            )
+
+            match = re.fullmatch(pattern, value)
+
+            if match is None:
+                raise ValueError(
+                    f"Invalid polar complex number: {value}"
+                )
+
+            magnitude = float(match.group(1))
+            angle = float(match.group(2))
+
+            if match.group(3) == "d":
+                angle = math.radians(angle)
+
+            result = cmath.rect(magnitude, angle)
+
+        else:
+
+            result = complex(value)
 
     if not (
         math.isfinite(result.real)
@@ -151,36 +228,33 @@ def parse_complex(value):
     return result
 
 
-def real_values(series):
+def complex_series(series):
+    """Convert a Pandas Series to complex electrical values."""
 
-    return series.map(
-        lambda value: parse_complex(value).real
-    )
-
-
-def imaginary_values(series):
-
-    return series.map(
-        lambda value: parse_complex(value).imag
-    )
+    return series.map(parse_complex)
 
 
-def magnitude_values(series):
+def real_series(series):
+    """Extract real components."""
 
-    return series.map(
-        lambda value: abs(parse_complex(value))
-    )
+    return complex_series(series).map(lambda x: x.real)
+
+
+def magnitude_series(series):
+    """Extract complex magnitudes."""
+
+    return complex_series(series).abs()
 
 
 # ============================================================
-# 5. TIMESTAMP PROCESSING
+# 3. TIMESTAMP PROCESSING
 # ============================================================
 
 def parse_timestamp(value):
+    """Convert GridLAB-D timestamps to local simulation time."""
 
-    text = str(value).strip()
+    value = str(value).strip()
 
-    # Explicit timezone conversion when a timezone is supplied.
     timezone_offsets = {
         "PDT": "-07:00",
         "PST": "-08:00",
@@ -190,903 +264,1352 @@ def parse_timestamp(value):
 
     for abbreviation, offset in timezone_offsets.items():
 
-        if text.endswith(" " + abbreviation):
+        if value.endswith(f" {abbreviation}"):
 
-            text = (
-                text[:-(len(abbreviation) + 1)]
+            value = (
+                value[:-(len(abbreviation) + 1)]
                 + offset
             )
 
             break
 
-    timestamp = pd.Timestamp(text)
+    timestamp = pd.Timestamp(value)
 
     if timestamp.tzinfo is not None:
 
         timestamp = (
             timestamp
-            .tz_convert("America/Los_Angeles")
+            .tz_convert(TIMEZONE)
             .tz_localize(None)
         )
-
-    # Timestamps without a timezone are interpreted
-    # as local simulation time.
 
     return timestamp
 
 
 # ============================================================
-# 6. READ GRIDLAB-D RECORDER FILES
+# 4. DATA VALIDATION
 # ============================================================
 
-def read_recorder(file_path):
+def validate_time_index(df, filename):
+    """Verify complete and correctly aligned simulation data."""
 
-    if not file_path.is_file():
+    if df.index.has_duplicates:
 
-        raise FileNotFoundError(
-            f"Missing recorder file: {file_path}"
+        duplicates = df.index[df.index.duplicated()]
+
+        raise ValueError(
+            f"{filename}: duplicate timestamps found: "
+            f"{duplicates[:5].tolist()}"
         )
 
-    columns = None
+    if not df.index.is_monotonic_increasing:
+
+        raise ValueError(
+            f"{filename}: timestamps are not chronological."
+        )
+
+    # Remove optional final endpoint at midnight.
+    # Energy integration uses the 1440 one-minute intervals.
+
+    if SIM_STOP in df.index:
+        df = df.drop(index=SIM_STOP)
+
+    missing = EXPECTED_INDEX.difference(df.index)
+
+    extra = df.index.difference(EXPECTED_INDEX)
+
+    if len(missing) > 0:
+
+        raise ValueError(
+            f"{filename}: {len(missing)} missing timestamps. "
+            f"First missing values: {missing[:5].tolist()}"
+        )
+
+    if len(extra) > 0:
+
+        raise ValueError(
+            f"{filename}: unexpected timestamps found."
+        )
+
+    if len(df) != EXPECTED_SAMPLES:
+
+        raise ValueError(
+            f"{filename}: expected {EXPECTED_SAMPLES} "
+            f"samples, received {len(df)}."
+        )
+
+    return df.reindex(EXPECTED_INDEX)
+
+
+def require_columns(df, columns, filename):
+    """Check that all required recorder properties exist."""
+
+    missing = [
+        column
+        for column in columns
+        if column not in df.columns
+    ]
+
+    if missing:
+
+        raise ValueError(
+            f"{filename}: missing columns: {missing}"
+        )
+
+
+# ============================================================
+# 5. READ GRIDLAB-D RECORDER CSV FILES
+# ============================================================
+
+def read_recorder(filename):
+    """Read a GridLAB-D recorder CSV file."""
+
+    filepath = OUTPUT_DIR / filename
+
+    if not filepath.exists():
+
+        raise FileNotFoundError(
+            f"Recorder file not found: {filepath}"
+        )
+
+    header = None
     rows = []
 
-    with file_path.open(
+    with filepath.open(
         "r",
         encoding="utf-8-sig",
         newline=""
     ) as file:
 
-        reader = csv.reader(file)
+        for line in file:
 
-        for row in reader:
+            line = line.strip()
 
-            if not row:
+            if not line:
                 continue
 
-            first_column = row[0].strip()
+            if line.lower().startswith("# timestamp"):
 
-            # Identify GridLAB-D column header.
-            if first_column.lower().startswith(
-                "# timestamp"
-            ):
-
-                columns = [
-                    "timestamp",
-                    *[item.strip() for item in row[1:]]
-                ]
-
-                continue
-
-            # Skip recorder metadata and end-of-file comments.
-            if first_column.startswith("#"):
-                continue
-
-            # Also support a header without the # character.
-            if first_column.lower() == "timestamp":
-
-                columns = [
-                    "timestamp",
-                    *[item.strip() for item in row[1:]]
-                ]
-
-                continue
-
-            if columns is None:
-
-                raise ValueError(
-                    f"No recorder header found in {file_path.name}"
+                header = next(
+                    csv.reader([line.lstrip("#").strip()])
                 )
 
-            if len(row) != len(columns):
+                continue
 
-                raise ValueError(
-                    f"{file_path.name}: Incorrect number "
-                    f"of columns at row {reader.line_num}"
+            if line.lower().startswith("#timestamp"):
+
+                header = next(
+                    csv.reader([line.lstrip("#").strip()])
                 )
 
-            rows.append(row)
+                continue
 
-    if columns is None or not rows:
+            if line.lower().startswith("timestamp,"):
+
+                header = next(csv.reader([line]))
+
+                continue
+
+            if line.startswith("#"):
+                continue
+
+            if header is not None:
+
+                row = next(csv.reader([line]))
+
+                if len(row) != len(header):
+
+                    raise ValueError(
+                        f"{filename}: incorrect CSV row length."
+                    )
+
+                rows.append(row)
+
+    if header is None:
 
         raise ValueError(
-            f"No recorder data found in {file_path.name}"
+            f"No recorder header found in {filename}"
         )
 
-    dataframe = pd.DataFrame(
-        rows,
-        columns=columns
-    )
+    if not rows:
 
-    dataframe["timestamp"] = dataframe[
-        "timestamp"
+        raise ValueError(
+            f"No simulation data found in {filename}"
+        )
+
+    header = [column.strip() for column in header]
+
+    df = pd.DataFrame(rows, columns=header)
+
+    timestamp_column = header[0]
+
+    df[timestamp_column] = df[
+        timestamp_column
     ].map(parse_timestamp)
 
-    dataframe = dataframe.set_index("timestamp")
+    df = df.set_index(timestamp_column)
 
-    # Reject duplicate timestamps.
-    if dataframe.index.has_duplicates:
+    df.index.name = "timestamp"
 
-        duplicates = dataframe.index[
-            dataframe.index.duplicated()
-        ]
-
-        raise ValueError(
-            f"{file_path.name}: Duplicate timestamps "
-            f"detected: {duplicates[:5].tolist()}"
-        )
-
-    # Reject out-of-order timestamps.
-    if not dataframe.index.is_monotonic_increasing:
-
-        raise ValueError(
-            f"{file_path.name}: Timestamps are not ordered."
-        )
-
-    # GridLAB-D may record an additional point at midnight.
-    # Exclude this endpoint from daily energy calculations.
-    dataframe = dataframe.drop(
-        index=STOP_TIME,
-        errors="ignore"
-    )
-
-    missing = EXPECTED_TIMESTAMPS.difference(
-        dataframe.index
-    )
-
-    unexpected = dataframe.index.difference(
-        EXPECTED_TIMESTAMPS
-    )
-
-    if len(missing) or len(unexpected):
-
-        raise ValueError(
-            f"{file_path.name}: Invalid time coverage.\n"
-            f"Missing timestamps: {len(missing)}\n"
-            f"Unexpected timestamps: {len(unexpected)}\n"
-            f"First missing: {missing[:5].tolist()}\n"
-            f"First unexpected: {unexpected[:5].tolist()}"
-        )
-
-    if len(dataframe) != EXPECTED_ROWS:
-
-        raise ValueError(
-            f"{file_path.name}: Expected "
-            f"{EXPECTED_ROWS} rows, found {len(dataframe)}"
-        )
-
-    # Reject missing recorder values.
-    for column in dataframe.columns:
-
-        if dataframe[column].isna().any():
-
-            raise ValueError(
-                f"{file_path.name}: Missing values in {column}"
-            )
-
-        if dataframe[column].str.strip().eq("").any():
-
-            raise ValueError(
-                f"{file_path.name}: Empty values in {column}"
-            )
+    df = validate_time_index(df, filename)
 
     print(
-        f"Validated {file_path.name}: "
-        f"{len(dataframe)} samples"
+        f"Loaded {filename}: "
+        f"{len(df)} samples"
     )
 
-    return dataframe
+    return df
 
 
 # ============================================================
-# 7. READ HOUSEHOLD NOMINAL INPUT PROFILE
+# 6. READ ORIGINAL HOUSEHOLD PLAYER DATA
 # ============================================================
 
-def read_house_input(house_number):
+def read_household_player(house_number):
+    """
+    Read nominal household apparent power from player file.
 
-    file_path = (
-        PLAYER_DIR
-        / f"house{house_number}_power.csv"
-    )
+    Player values are VA.
+    Convert back to nominal real power using the specified PF.
+    """
 
-    dataframe = pd.read_csv(
-        file_path,
+    filename = f"house{house_number}_power.csv"
+
+    filepath = PLAYERS_DIR / filename
+
+    if not filepath.exists():
+
+        raise FileNotFoundError(
+            f"Player file not found: {filepath}"
+        )
+
+    df = pd.read_csv(
+        filepath,
         header=None,
-        names=["timestamp", "base_power_va"]
+        names=["timestamp", "nominal_power_va"],
+        comment="#"
     )
 
-    dataframe["timestamp"] = dataframe[
+    df["timestamp"] = df[
         "timestamp"
     ].map(parse_timestamp)
 
-    dataframe = dataframe.set_index("timestamp")
+    df = df.set_index("timestamp")
 
-    if not dataframe.index.equals(EXPECTED_TIMESTAMPS):
+    df = validate_time_index(df, filename)
 
-        raise ValueError(
-            f"{file_path.name}: Invalid input timestamps."
-        )
-
-    values = pd.to_numeric(
-        dataframe["base_power_va"],
-        errors="raise"
+    df["nominal_power_va"] = real_series(
+        df["nominal_power_va"]
     )
 
-    if not np.isfinite(values).all():
+    df["nominal_power_w"] = (
+        df["nominal_power_va"] * LOAD_PF
+    )
 
-        raise ValueError(
-            f"{file_path.name}: Invalid power values."
-        )
-
-    # Reverse the conversion used by prepare_players.py.
-    # Nominal apparent power (VA) to nominal real power (W).
-
-    return values * POWER_FACTOR
+    return df["nominal_power_w"]
 
 
 # ============================================================
-# 8. READ AND PROCESS HOUSE DATA
+# 7. PROCESS INDIVIDUAL HOUSE DATA
 # ============================================================
 
 def process_house(house_number):
+    """Process all electrical and thermal data for one house."""
 
     load = read_recorder(
-        OUTPUT_DIR / f"house{house_number}_load.csv"
+        f"house{house_number}_load.csv"
     )
 
     meter = read_recorder(
-        OUTPUT_DIR / f"house{house_number}_meter.csv"
+        f"house{house_number}_meter.csv"
     )
 
     waterheater = read_recorder(
-        OUTPUT_DIR / f"house{house_number}_waterheater.csv"
+        f"house{house_number}_waterheater.csv"
     )
 
-    house = pd.DataFrame(
-        index=EXPECTED_TIMESTAMPS
-    )
-
-    # Nominal household demand from the input profile.
-    house["nominal_house_power_w"] = read_house_input(
+    nominal_power = read_household_player(
         house_number
     )
 
-    # Recorded ZIP base power.
-    house["base_power_va"] = real_values(
+    require_columns(
+        load,
+        [
+            "base_power_12",
+            "power_12"
+        ],
+        f"house{house_number}_load.csv"
+    )
+
+    require_columns(
+        meter,
+        [
+            "voltage_1",
+            "voltage_2",
+            "voltage_12",
+            "measured_current_1",
+            "measured_current_2",
+            "measured_real_power",
+            "measured_reactive_power"
+        ],
+        f"house{house_number}_meter.csv"
+    )
+
+    require_columns(
+        waterheater,
+        [
+            "water_demand",
+            "temperature",
+            "actual_load"
+        ],
+        f"house{house_number}_waterheater.csv"
+    )
+
+    df = pd.DataFrame(index=EXPECTED_INDEX)
+
+    df.index.name = "timestamp"
+
+
+    # --------------------------------------------------------
+    # Household electrical demand
+    # --------------------------------------------------------
+
+    df["nominal_household_power_w"] = nominal_power
+
+    df["base_power_va"] = real_series(
         load["base_power_12"]
     )
 
-    # Record the power_12 property separately.
-    # This property should not automatically be interpreted
-    # as total ZIP demand for every ZIP configuration.
-    house["recorded_power_12_w"] = real_values(
-        load["power_12"]
+    # power_12 represents the recorded constant-power property.
+    # It is not assumed to represent the complete ZIP load.
+
+    load_power = complex_series(load["power_12"])
+
+    df["recorded_power_12_real_w"] = load_power.map(
+        lambda x: x.real
     )
 
-    # Water demand in gallons per minute.
-    house["water_draw_gpm"] = real_values(
-        waterheater["water_demand"]
+    df["recorded_power_12_reactive_var"] = load_power.map(
+        lambda x: x.imag
     )
 
-    # Tank temperature in degrees Fahrenheit.
-    house["tank_temperature_f"] = real_values(
-        waterheater["temperature"]
-    )
 
-    # Water heater actual electrical load.
-    # Real component is interpreted as kW.
-    house["waterheater_power_kw"] = real_values(
-        waterheater["actual_load"]
-    )
+    # --------------------------------------------------------
+    # Service meter voltage
+    # --------------------------------------------------------
 
-    house["waterheater_power_w"] = (
-        house["waterheater_power_kw"] * 1000.0
-    )
-
-    # Line-to-neutral voltage magnitudes.
-    house["voltage_1_v"] = magnitude_values(
+    df["voltage_1_v"] = magnitude_series(
         meter["voltage_1"]
     )
 
-    house["voltage_2_v"] = magnitude_values(
+    df["voltage_2_v"] = magnitude_series(
         meter["voltage_2"]
     )
 
-    # Line-to-line voltage magnitude.
-    house["voltage_12_v"] = magnitude_values(
+    df["voltage_12_v"] = magnitude_series(
         meter["voltage_12"]
     )
 
-    # Service conductor current magnitudes.
-    house["current_1_a"] = magnitude_values(
+    df["voltage_1_pu"] = (
+        df["voltage_1_v"] / SERVICE_VOLTAGE
+    )
+
+    df["voltage_2_pu"] = (
+        df["voltage_2_v"] / SERVICE_VOLTAGE
+    )
+
+    df["voltage_12_pu"] = (
+        df["voltage_12_v"] / (2 * SERVICE_VOLTAGE)
+    )
+
+
+    # --------------------------------------------------------
+    # Service meter current
+    # --------------------------------------------------------
+
+    current_1 = complex_series(
         meter["measured_current_1"]
     )
 
-    house["current_2_a"] = magnitude_values(
+    current_2 = complex_series(
         meter["measured_current_2"]
     )
 
-    # Combined service real and reactive power.
-    house["meter_real_power_w"] = real_values(
+    df["current_1_a"] = current_1.abs()
+
+    df["current_2_a"] = current_2.abs()
+
+    # Preserve current phasors for the transformer
+    # secondary current cross-check.
+
+    df["current_1_real_a"] = current_1.map(
+        lambda x: x.real
+    )
+
+    df["current_1_imag_a"] = current_1.map(
+        lambda x: x.imag
+    )
+
+    df["current_2_real_a"] = current_2.map(
+        lambda x: x.real
+    )
+
+    df["current_2_imag_a"] = current_2.map(
+        lambda x: x.imag
+    )
+
+
+    # --------------------------------------------------------
+    # Combined service meter power
+    # --------------------------------------------------------
+
+    df["service_real_power_w"] = real_series(
         meter["measured_real_power"]
     )
 
-    house["meter_reactive_power_var"] = real_values(
+    df["service_reactive_power_var"] = real_series(
         meter["measured_reactive_power"]
     )
 
-    # Apparent power from coincident P and Q.
-    house["meter_apparent_power_va"] = np.hypot(
-        house["meter_real_power_w"],
-        house["meter_reactive_power_var"]
+    df["service_apparent_power_va"] = np.hypot(
+        df["service_real_power_w"],
+        df["service_reactive_power_var"]
     )
 
-    # Estimate actual household real power from the service
-    # power minus the explicit water heater consumption.
+
+    # --------------------------------------------------------
+    # Water heater measurements
+    # --------------------------------------------------------
+
+    df["water_demand_gpm"] = real_series(
+        waterheater["water_demand"]
+    )
+
+    df["tank_temperature_f"] = real_series(
+        waterheater["temperature"]
+    )
+
+    # actual_load is interpreted as complex kVA.
+    # Its real component is the electrical power in kW.
+
+    df["waterheater_power_kw"] = real_series(
+        waterheater["actual_load"]
+    )
+
+    df["waterheater_power_w"] = (
+        df["waterheater_power_kw"] * 1000.0
+    )
+
+
+    # --------------------------------------------------------
+    # Actual household electrical consumption
+    # --------------------------------------------------------
+
+    # Estimated by subtracting water-heater power from
+    # total service-meter real power.
     #
-    # Assumes no additional electrical consumption or
-    # meter losses downstream of the service meter.
+    # Assumes no additional downstream loads or meter losses.
 
-    house["actual_house_power_w"] = (
-        house["meter_real_power_w"]
-        - house["waterheater_power_w"]
+    df["actual_household_power_w"] = (
+        df["service_real_power_w"]
+        - df["waterheater_power_w"]
     )
 
-    # Per-unit voltage calculations.
-    house["voltage_1_pu"] = (
-        house["voltage_1_v"] / NOMINAL_VOLTAGE_LN
+    df["household_power_difference_w"] = (
+        df["actual_household_power_w"]
+        - df["nominal_household_power_w"]
     )
 
-    house["voltage_2_pu"] = (
-        house["voltage_2_v"] / NOMINAL_VOLTAGE_LN
+
+    # --------------------------------------------------------
+    # Energy calculations
+    # --------------------------------------------------------
+
+    df["household_energy_kwh"] = (
+        df["actual_household_power_w"]
+        * DT_HOURS / 1000.0
     )
 
-    house["voltage_12_pu"] = (
-        house["voltage_12_v"] / NOMINAL_VOLTAGE_LL
+    df["waterheater_energy_kwh"] = (
+        df["waterheater_power_kw"] * DT_HOURS
     )
 
-    return house
+    df["service_energy_kwh"] = (
+        df["service_real_power_w"]
+        * DT_HOURS / 1000.0
+    )
+
+    df["water_volume_gal"] = (
+        df["water_demand_gpm"] * DT_MINUTES
+    )
+
+
+    # --------------------------------------------------------
+    # Export processed data
+    # --------------------------------------------------------
+
+    df.to_csv(
+        OUTPUT_DIR
+        / f"house{house_number}_processed.csv"
+    )
+
+    return df
 
 
 # ============================================================
-# 9. READ AND PROCESS TRANSFORMER DATA
+# 8. PROCESS SHARED TRANSFORMER DATA
 # ============================================================
 
-def process_transformer(transformer_kva):
+def process_transformer(houses):
+    """Process transformer power, current, and loading."""
 
     raw = read_recorder(
-        OUTPUT_DIR / "distribution_transformer.csv"
+        "distribution_transformer.csv"
     )
 
-    transformer = pd.DataFrame(
-        index=EXPECTED_TIMESTAMPS
+    require_columns(
+        raw,
+        [
+            "power_in",
+            "power_out",
+            "current_in_C",
+            "current_out_A",
+            "current_out_B"
+        ],
+        "distribution_transformer.csv"
     )
 
-    transformer["input_real_power_w"] = real_values(
+    df = pd.DataFrame(index=EXPECTED_INDEX)
+
+    df.index.name = "timestamp"
+
+
+    # --------------------------------------------------------
+    # Transformer complex power
+    # --------------------------------------------------------
+
+    power_in = complex_series(
         raw["power_in"]
     )
 
-    transformer["input_reactive_power_var"] = (
-        imaginary_values(raw["power_in"])
-    )
-
-    transformer["output_real_power_w"] = real_values(
+    power_out = complex_series(
         raw["power_out"]
     )
 
-    transformer["output_reactive_power_var"] = (
-        imaginary_values(raw["power_out"])
+    df["input_real_power_w"] = power_in.map(
+        lambda x: x.real
     )
 
-    # Calculate apparent power using simultaneous P and Q.
-    transformer["input_apparent_power_kva"] = (
-        np.hypot(
-            transformer["input_real_power_w"],
-            transformer["input_reactive_power_var"]
-        ) / 1000.0
+    df["input_reactive_power_var"] = power_in.map(
+        lambda x: x.imag
     )
 
-    transformer["output_apparent_power_kva"] = (
-        np.hypot(
-            transformer["output_real_power_w"],
-            transformer["output_reactive_power_var"]
-        ) / 1000.0
+    df["output_real_power_w"] = power_out.map(
+        lambda x: x.real
     )
 
-    transformer["input_current_a"] = magnitude_values(
+    df["output_reactive_power_var"] = power_out.map(
+        lambda x: x.imag
+    )
+
+    df["input_apparent_power_kva"] = (
+        power_in.abs() / 1000.0
+    )
+
+    df["output_apparent_power_kva"] = (
+        power_out.abs() / 1000.0
+    )
+
+
+    # --------------------------------------------------------
+    # Transformer primary current
+    # --------------------------------------------------------
+
+    df["primary_current_a"] = magnitude_series(
         raw["current_in_C"]
     )
 
-    transformer["output_current_a"] = magnitude_values(
-        raw["current_out_C"]
+
+    # --------------------------------------------------------
+    # Recorded transformer secondary currents
+    # --------------------------------------------------------
+
+    df["recorded_secondary_A_a"] = magnitude_series(
+        raw["current_out_A"]
     )
 
-    # Transformer loading based on input apparent power.
-    transformer["loading_percent"] = (
-        transformer["input_apparent_power_kva"]
-        / transformer_kva
+    df["recorded_secondary_B_a"] = magnitude_series(
+        raw["current_out_B"]
+    )
+
+
+    # --------------------------------------------------------
+    # Independent secondary current calculation
+    # --------------------------------------------------------
+
+    # Kirchhoff's Current Law:
+    #
+    # Secondary current equals the phasor sum of the
+    # three residential service currents on each leg.
+    #
+    # Sum complex currents before taking their magnitudes.
+
+    total_current_1 = pd.Series(
+        0j,
+        index=EXPECTED_INDEX
+    )
+
+    total_current_2 = pd.Series(
+        0j,
+        index=EXPECTED_INDEX
+    )
+
+    for house in houses.values():
+
+        current_1 = (
+            house["current_1_real_a"]
+            + 1j * house["current_1_imag_a"]
+        )
+
+        current_2 = (
+            house["current_2_real_a"]
+            + 1j * house["current_2_imag_a"]
+        )
+
+        total_current_1 += current_1
+
+        total_current_2 += current_2
+
+    df["calculated_secondary_L1_a"] = (
+        total_current_1.abs()
+    )
+
+    df["calculated_secondary_L2_a"] = (
+        total_current_2.abs()
+    )
+
+
+    # --------------------------------------------------------
+    # Validate recorded secondary current channels
+    # --------------------------------------------------------
+
+    recorded_a = df["recorded_secondary_A_a"]
+
+    recorded_b = df["recorded_secondary_B_a"]
+
+    calculated_1 = df["calculated_secondary_L1_a"]
+
+    calculated_2 = df["calculated_secondary_L2_a"]
+
+    # Numerical comparison tolerance:
+    # 1% relative tolerance and 0.05 A absolute tolerance.
+
+    direct_match = (
+        np.allclose(
+            recorded_a,
+            calculated_1,
+            rtol=0.01,
+            atol=0.05
+        )
+        and np.allclose(
+            recorded_b,
+            calculated_2,
+            rtol=0.01,
+            atol=0.05
+        )
+    )
+
+    swapped_match = (
+        np.allclose(
+            recorded_a,
+            calculated_2,
+            rtol=0.01,
+            atol=0.05
+        )
+        and np.allclose(
+            recorded_b,
+            calculated_1,
+            rtol=0.01,
+            atol=0.05
+        )
+    )
+
+    if direct_match:
+
+        df["secondary_current_1_a"] = recorded_a
+
+        df["secondary_current_2_a"] = recorded_b
+
+        current_source = "Recorded transformer channels"
+
+    elif swapped_match:
+
+        df["secondary_current_1_a"] = recorded_b
+
+        df["secondary_current_2_a"] = recorded_a
+
+        current_source = "Recorded channels, swapped mapping"
+
+    else:
+
+        print(
+            "\nWARNING: Transformer secondary current "
+            "channels do not agree with the service "
+            "current phasor sums."
+        )
+
+        print(
+            "Using calculated secondary currents "
+            "from Kirchhoff's Current Law."
+        )
+
+        df["secondary_current_1_a"] = calculated_1
+
+        df["secondary_current_2_a"] = calculated_2
+
+        current_source = "Calculated service current phasor sum"
+
+    df["secondary_current_source"] = current_source
+
+
+    # --------------------------------------------------------
+    # Transformer percentage loading
+    # --------------------------------------------------------
+
+    df["loading_percent"] = (
+        df["input_apparent_power_kva"]
+        / TRANSFORMER_KVA
         * 100.0
     )
 
-    transformer["real_power_loss_w"] = (
-        transformer["input_real_power_w"]
-        - transformer["output_real_power_w"]
+    df["overloaded"] = (
+        df["loading_percent"] > 100.0
     )
 
-    return transformer
+
+    # --------------------------------------------------------
+    # Transformer real power losses
+    # --------------------------------------------------------
+
+    df["transformer_real_loss_w"] = (
+        df["input_real_power_w"]
+        - df["output_real_power_w"]
+    )
+
+
+    # --------------------------------------------------------
+    # Transformer energy
+    # --------------------------------------------------------
+
+    df["input_energy_kwh"] = (
+        df["input_real_power_w"]
+        * DT_HOURS / 1000.0
+    )
+
+    df["output_energy_kwh"] = (
+        df["output_real_power_w"]
+        * DT_HOURS / 1000.0
+    )
+
+    df["transformer_loss_energy_kwh"] = (
+        df["transformer_real_loss_w"]
+        * DT_HOURS / 1000.0
+    )
+
+
+    # --------------------------------------------------------
+    # Export processed transformer data
+    # --------------------------------------------------------
+
+    df.to_csv(
+        OUTPUT_DIR / "transformer_processed.csv"
+    )
+
+    return df
+
+
+# ============================================================
+# 9. COMBINE ALL RESIDENTIAL SERVICE DEMAND
+# ============================================================
+
+def combine_service_data(houses, transformer):
+    """Calculate coincident residential demand and losses."""
+
+    df = pd.DataFrame(index=EXPECTED_INDEX)
+
+    df.index.name = "timestamp"
+
+    df["combined_household_power_w"] = 0.0
+
+    df["combined_waterheater_power_w"] = 0.0
+
+    df["combined_service_real_power_w"] = 0.0
+
+    df["combined_service_reactive_power_var"] = 0.0
+
+    for number, house in houses.items():
+
+        df[f"house{number}_service_power_w"] = (
+            house["service_real_power_w"]
+        )
+
+        df["combined_household_power_w"] += (
+            house["actual_household_power_w"]
+        )
+
+        df["combined_waterheater_power_w"] += (
+            house["waterheater_power_w"]
+        )
+
+        df["combined_service_real_power_w"] += (
+            house["service_real_power_w"]
+        )
+
+        df["combined_service_reactive_power_var"] += (
+            house["service_reactive_power_var"]
+        )
+
+
+    # --------------------------------------------------------
+    # Coincident apparent power
+    # --------------------------------------------------------
+
+    # Sum P and Q at each timestamp before calculating S.
+
+    df["combined_service_apparent_power_kva"] = (
+        np.hypot(
+            df["combined_service_real_power_w"],
+            df["combined_service_reactive_power_var"]
+        )
+        / 1000.0
+    )
+
+
+    # --------------------------------------------------------
+    # Transformer comparison
+    # --------------------------------------------------------
+
+    df["transformer_input_power_w"] = (
+        transformer["input_real_power_w"]
+    )
+
+    df["transformer_input_apparent_power_kva"] = (
+        transformer["input_apparent_power_kva"]
+    )
+
+    df["transformer_service_difference_w"] = (
+        df["transformer_input_power_w"]
+        - df["combined_service_real_power_w"]
+    )
+
+    df["service_line_loss_w"] = (
+        transformer["output_real_power_w"]
+        - df["combined_service_real_power_w"]
+    )
+
+
+    # --------------------------------------------------------
+    # Energy comparison
+    # --------------------------------------------------------
+
+    df["combined_service_energy_kwh"] = (
+        df["combined_service_real_power_w"]
+        * DT_HOURS / 1000.0
+    )
+
+    df["transformer_input_energy_kwh"] = (
+        df["transformer_input_power_w"]
+        * DT_HOURS / 1000.0
+    )
+
+    df["energy_difference_kwh"] = (
+        df["transformer_service_difference_w"]
+        * DT_HOURS / 1000.0
+    )
+
+    df.to_csv(
+        OUTPUT_DIR / "combined_service_processed.csv"
+    )
+
+    return df
 
 
 # ============================================================
 # 10. COMMON GRAPH FORMATTING
 # ============================================================
 
-def format_axis(axis, title, ylabel):
+def format_time_axis(ax):
+    """Apply consistent 24-hour time-axis formatting."""
 
-    axis.set_title(
-        title,
-        fontsize=11
+    ax.set_xlim(
+        SIM_START.to_pydatetime(),
+        SIM_STOP.to_pydatetime()
     )
 
-    axis.set_ylabel(
-        ylabel,
-        fontsize=10
-    )
-
-    axis.grid(
-        True,
-        alpha=0.45
-    )
-
-    axis.set_xlim(
-        START_TIME,
-        STOP_TIME
-    )
-
-
-def format_time_axis(axis):
-
-    axis.xaxis.set_major_locator(
+    ax.xaxis.set_major_locator(
         mdates.HourLocator(interval=3)
     )
 
-    axis.xaxis.set_major_formatter(
+    ax.xaxis.set_major_formatter(
         mdates.DateFormatter("%m-%d %H:%M")
     )
 
-    axis.set_xlabel("Time (PDT)")
-
-
-def save_figure(figure, filename):
-
-    figure.tight_layout(
-        rect=[0, 0, 1, 0.97]
+    ax.grid(
+        True,
+        alpha=0.35
     )
 
-    output_path = PLOT_DIR / filename
 
-    figure.savefig(
-        output_path,
+def save_figure(fig, filename):
+    """Save a high-resolution graph."""
+
+    filepath = PLOTS_DIR / filename
+
+    fig.savefig(
+        filepath,
         dpi=300,
         bbox_inches="tight"
     )
 
-    print(f"Saved: {output_path.name}")
+    print(f"Saved graph: {filepath}")
 
 
 # ============================================================
-# 11. GENERATE INDIVIDUAL HOUSE GRAPHS
+# 11. INDIVIDUAL HOUSE GRAPHS
 # ============================================================
 
-def plot_house(house_number, house, case_name):
+def plot_house(house_number, df):
 
-    figure, axes = plt.subplots(
+    fig, axes = plt.subplots(
         8,
         1,
-        figsize=(16, 18),
+        figsize=(18, 15),
         sharex=True
     )
 
-    time = house.index
-
-    figure.suptitle(
-        f"House {house_number} - "
-        f"Residential Load Analysis\n"
-        f"ZIP Case: {case_name}",
-        fontsize=16
+    fig.suptitle(
+        f"House {house_number} - Residential Load Analysis\n"
+        f"ZIP Case: {ZIP_LABEL}",
+        fontsize=17
     )
 
 
     # --------------------------------------------------------
-    # Plot 1: Household electrical demand
+    # Graph 1: Household electrical demand
     # --------------------------------------------------------
 
     axes[0].plot(
-        time,
-        house["nominal_house_power_w"],
-        label="Nominal input demand",
+        df.index,
+        df["nominal_household_power_w"],
         linestyle="--",
-        linewidth=1.2
+        label="Nominal input demand"
     )
 
     axes[0].plot(
-        time,
-        house["actual_house_power_w"],
-        label="Estimated actual household demand",
-        linewidth=1.2
+        df.index,
+        df["actual_household_power_w"],
+        label="Estimated actual household demand"
     )
 
-    format_axis(
-        axes[0],
-        "Household Electrical Demand",
-        "Power (W)"
+    axes[0].set_title(
+        "Household Electrical Demand"
     )
+
+    axes[0].set_ylabel("Power (W)")
 
     axes[0].legend(loc="upper left")
 
 
     # --------------------------------------------------------
-    # Plot 2: Water draw
+    # Graph 2: Water draw
     # --------------------------------------------------------
 
-    axes[1].step(
-        time,
-        house["water_draw_gpm"],
-        where="post"
+    axes[1].plot(
+        df.index,
+        df["water_demand_gpm"]
     )
 
-    format_axis(
-        axes[1],
-        "Water Draw",
-        "Demand (gpm)"
-    )
+    axes[1].set_title("Water Draw")
+
+    axes[1].set_ylabel("Demand (gpm)")
 
 
     # --------------------------------------------------------
-    # Plot 3: Service voltage
+    # Graph 3: Service voltage
     # --------------------------------------------------------
 
     axes[2].plot(
-        time,
-        house["voltage_1_v"],
+        df.index,
+        df["voltage_1_v"],
         label="L1-N"
     )
 
     axes[2].plot(
-        time,
-        house["voltage_2_v"],
-        label="L2-N",
-        linestyle="--"
+        df.index,
+        df["voltage_2_v"],
+        linestyle="--",
+        label="L2-N"
     )
 
-    format_axis(
-        axes[2],
-        "Service Meter Line-to-Neutral Voltage",
-        "Voltage (V)"
+    axes[2].set_title(
+        "Service Meter Line-to-Neutral Voltage"
     )
+
+    axes[2].set_ylabel("Voltage (V)")
 
     axes[2].legend(loc="upper left")
 
+    # Disable scientific offset notation.
+
+    axes[2].ticklabel_format(
+        axis="y",
+        style="plain",
+        useOffset=False
+    )
+
 
     # --------------------------------------------------------
-    # Plot 4: Service current
+    # Graph 4: Service current
     # --------------------------------------------------------
 
     axes[3].plot(
-        time,
-        house["current_1_a"],
+        df.index,
+        df["current_1_a"],
         label="L1 current"
     )
 
     axes[3].plot(
-        time,
-        house["current_2_a"],
-        label="L2 current",
-        linestyle="--"
+        df.index,
+        df["current_2_a"],
+        linestyle="--",
+        label="L2 current"
     )
 
-    format_axis(
-        axes[3],
-        "Service Meter Current",
-        "Current (A)"
-    )
+    axes[3].set_title("Service Meter Current")
+
+    axes[3].set_ylabel("Current (A)")
 
     axes[3].legend(loc="upper left")
 
 
     # --------------------------------------------------------
-    # Plot 5: Combined service real power
+    # Graph 5: Combined service real power
     # --------------------------------------------------------
 
     axes[4].plot(
-        time,
-        house["meter_real_power_w"]
+        df.index,
+        df["service_real_power_w"]
     )
 
-    format_axis(
-        axes[4],
-        "Combined Service Meter Real Power",
-        "Power (W)"
+    axes[4].set_title(
+        "Combined Service Meter Real Power"
     )
+
+    axes[4].set_ylabel("Power (W)")
 
 
     # --------------------------------------------------------
-    # Plot 6: Combined service reactive power
+    # Graph 6: Combined service reactive power
     # --------------------------------------------------------
 
     axes[5].plot(
-        time,
-        house["meter_reactive_power_var"]
+        df.index,
+        df["service_reactive_power_var"]
     )
 
-    format_axis(
-        axes[5],
-        "Combined Service Meter Reactive Power",
-        "Power (var)"
+    axes[5].set_title(
+        "Combined Service Meter Reactive Power"
     )
+
+    axes[5].set_ylabel("Power (var)")
 
 
     # --------------------------------------------------------
-    # Plot 7: Water heater real power
+    # Graph 7: Water heater electrical power
     # --------------------------------------------------------
 
-    axes[6].step(
-        time,
-        house["waterheater_power_kw"],
-        where="post"
+    axes[6].plot(
+        df.index,
+        df["waterheater_power_kw"]
     )
 
-    format_axis(
-        axes[6],
-        "Water Heater Electrical Real Power",
-        "Power (kW)"
+    axes[6].set_title(
+        "Water Heater Electrical Real Power"
     )
+
+    axes[6].set_ylabel("Power (kW)")
 
 
     # --------------------------------------------------------
-    # Plot 8: Water heater tank temperature
+    # Graph 8: Water heater tank temperature
     # --------------------------------------------------------
 
     axes[7].plot(
-        time,
-        house["tank_temperature_f"],
+        df.index,
+        df["tank_temperature_f"],
         label="Tank temperature"
     )
 
     axes[7].axhline(
-        read_constant("WH_SETPOINT"),
+        WH_SETPOINT,
         linestyle="--",
         label="Temperature setpoint"
     )
 
-    format_axis(
-        axes[7],
-        "Water Heater Tank Temperature",
-        "Temperature (F)"
+    axes[7].set_title(
+        "Water Heater Tank Temperature"
     )
+
+    axes[7].set_ylabel("Temperature (F)")
+
+    axes[7].set_xlabel("Time (PDT)")
 
     axes[7].legend(loc="upper left")
 
-    format_time_axis(axes[7])
 
-    figure.autofmt_xdate(
-        rotation=30
+    # --------------------------------------------------------
+    # Final formatting
+    # --------------------------------------------------------
+
+    for ax in axes:
+        format_time_axis(ax)
+
+    fig.autofmt_xdate()
+
+    fig.tight_layout(
+        rect=[0, 0, 1, 0.95]
     )
 
     save_figure(
-        figure,
+        fig,
         f"house{house_number}_results.png"
     )
 
+    return fig
+
 
 # ============================================================
-# 12. GENERATE TRANSFORMER GRAPHS
+# 12. TRANSFORMER GRAPHS
 # ============================================================
 
-def plot_transformer(
-    transformer,
-    transformer_kva,
-    case_name
-):
+def plot_transformer(df):
 
-    figure, axes = plt.subplots(
+    fig, axes = plt.subplots(
         5,
         1,
-        figsize=(16, 12),
+        figsize=(18, 12),
         sharex=True
     )
 
-    time = transformer.index
-
-    figure.suptitle(
-        f"Shared Distribution Transformer\n"
-        f"{transformer_kva:g} kVA - {case_name}",
-        fontsize=16
+    fig.suptitle(
+        "Shared Distribution Transformer\n"
+        f"{TRANSFORMER_KVA:g} kVA - {ZIP_LABEL}",
+        fontsize=17
     )
 
-    # Real power.
+
+    # --------------------------------------------------------
+    # Graph 1: Transformer real power
+    # --------------------------------------------------------
+
     axes[0].plot(
-        time,
-        transformer["input_real_power_w"] / 1000,
+        df.index,
+        df["input_real_power_w"] / 1000.0,
         label="Transformer input"
     )
 
     axes[0].plot(
-        time,
-        transformer["output_real_power_w"] / 1000,
-        label="Transformer output",
-        linestyle="--"
+        df.index,
+        df["output_real_power_w"] / 1000.0,
+        linestyle="--",
+        label="Transformer output"
     )
 
-    format_axis(
-        axes[0],
-        "Transformer Real Power",
-        "Power (kW)"
-    )
+    axes[0].set_title("Transformer Real Power")
+
+    axes[0].set_ylabel("Power (kW)")
 
     axes[0].legend()
 
 
-    # Reactive power.
+    # --------------------------------------------------------
+    # Graph 2: Transformer reactive power
+    # --------------------------------------------------------
+
     axes[1].plot(
-        time,
-        transformer["input_reactive_power_var"] / 1000
+        df.index,
+        df["input_reactive_power_var"] / 1000.0
     )
 
-    format_axis(
-        axes[1],
-        "Transformer Input Reactive Power",
-        "Power (kvar)"
+    axes[1].set_title(
+        "Transformer Input Reactive Power"
     )
 
+    axes[1].set_ylabel("Power (kvar)")
 
-    # Apparent power.
+
+    # --------------------------------------------------------
+    # Graph 3: Transformer apparent power
+    # --------------------------------------------------------
+
     axes[2].plot(
-        time,
-        transformer["input_apparent_power_kva"]
+        df.index,
+        df["input_apparent_power_kva"]
     )
 
-    format_axis(
-        axes[2],
-        "Transformer Input Apparent Power",
-        "Power (kVA)"
+    axes[2].set_title(
+        "Transformer Input Apparent Power"
     )
 
+    axes[2].set_ylabel("Power (kVA)")
 
-    # Current.
+
+    # --------------------------------------------------------
+    # Graph 4: Transformer current
+    # --------------------------------------------------------
+
     axes[3].plot(
-        time,
-        transformer["input_current_a"],
+        df.index,
+        df["primary_current_a"],
         label="Primary current"
     )
 
     axes[3].plot(
-        time,
-        transformer["output_current_a"],
-        label="Recorded secondary current"
+        df.index,
+        df["secondary_current_1_a"],
+        label="Secondary L1 current"
     )
 
-    format_axis(
-        axes[3],
-        "Transformer Current",
-        "Current (A)"
+    axes[3].plot(
+        df.index,
+        df["secondary_current_2_a"],
+        linestyle="--",
+        label="Secondary L2 current"
     )
+
+    current_source = df[
+        "secondary_current_source"
+    ].iloc[0]
+
+    axes[3].set_title(
+        f"Transformer Current\n{current_source}",
+        fontsize=11
+    )
+
+    axes[3].set_ylabel("Current (A)")
 
     axes[3].legend()
 
 
-    # Percentage loading.
+    # --------------------------------------------------------
+    # Graph 5: Transformer loading
+    # --------------------------------------------------------
+
     axes[4].plot(
-        time,
-        transformer["loading_percent"],
+        df.index,
+        df["loading_percent"],
         label="Transformer loading"
     )
 
     axes[4].axhline(
-        100,
+        100.0,
         linestyle="--",
         label="Nameplate limit"
     )
 
-    format_axis(
-        axes[4],
-        "Transformer Percentage Loading",
-        "Loading (%)"
+    axes[4].set_title(
+        "Transformer Percentage Loading"
+    )
+
+    axes[4].set_ylabel("Loading (%)")
+
+    axes[4].set_xlabel("Time (PDT)")
+
+    axes[4].set_ylim(
+        0,
+        max(
+            105,
+            df["loading_percent"].max() * 1.10
+        )
     )
 
     axes[4].legend()
 
-    format_time_axis(axes[4])
 
-    figure.autofmt_xdate(
-        rotation=30
+    # --------------------------------------------------------
+    # Final formatting
+    # --------------------------------------------------------
+
+    for ax in axes:
+        format_time_axis(ax)
+
+    fig.autofmt_xdate()
+
+    fig.tight_layout(
+        rect=[0, 0, 1, 0.94]
     )
 
     save_figure(
-        figure,
+        fig,
         "transformer_results.png"
     )
 
+    return fig
+
 
 # ============================================================
-# 13. TRANSFORMER-TO-SERVICE POWER COMPARISON
+# 13. TRANSFORMER AND RESIDENTIAL POWER COMPARISON
 # ============================================================
 
-def plot_power_comparison(
-    houses,
-    transformer,
-    case_name
-):
+def plot_power_comparison(df):
 
-    combined = pd.DataFrame(
-        index=EXPECTED_TIMESTAMPS
-    )
-
-    # Sum all three houses at matching timestamps.
-    combined["service_real_power_w"] = sum(
-        house["meter_real_power_w"]
-        for house in houses.values()
-    )
-
-    combined["service_reactive_power_var"] = sum(
-        house["meter_reactive_power_var"]
-        for house in houses.values()
-    )
-
-    # Coincident apparent demand.
-    combined["service_apparent_power_kva"] = (
-        np.hypot(
-            combined["service_real_power_w"],
-            combined["service_reactive_power_var"]
-        ) / 1000
-    )
-
-    combined["power_difference_w"] = (
-        transformer["input_real_power_w"]
-        - combined["service_real_power_w"]
-    )
-
-    figure, axes = plt.subplots(
+    fig, axes = plt.subplots(
         3,
         1,
-        figsize=(16, 9),
+        figsize=(18, 10),
         sharex=True
     )
 
-    time = combined.index
-
-    figure.suptitle(
-        f"Transformer and Residential Demand Comparison\n"
-        f"ZIP Case: {case_name}",
-        fontsize=16
+    fig.suptitle(
+        "Transformer and Residential Demand Comparison\n"
+        f"ZIP Case: {ZIP_LABEL}",
+        fontsize=17
     )
 
 
-    # Transformer input versus combined service demand.
+    # --------------------------------------------------------
+    # Graph 1: Transformer versus service real power
+    # --------------------------------------------------------
+
     axes[0].plot(
-        time,
-        transformer["input_real_power_w"] / 1000,
+        df.index,
+        df["transformer_input_power_w"] / 1000.0,
         label="Transformer input real power"
     )
 
     axes[0].plot(
-        time,
-        combined["service_real_power_w"] / 1000,
+        df.index,
+        df["combined_service_real_power_w"] / 1000.0,
         linestyle="--",
         label="Sum of three service meters"
     )
 
-    format_axis(
-        axes[0],
-        "Transformer Input vs. Combined Residential Demand",
-        "Power (kW)"
+    axes[0].set_title(
+        "Transformer Input vs. Combined Residential Demand"
     )
+
+    axes[0].set_ylabel("Power (kW)")
 
     axes[0].legend()
 
 
-    # Power difference between measurement boundaries.
+    # --------------------------------------------------------
+    # Graph 2: Transformer-to-service power difference
+    # --------------------------------------------------------
+
     axes[1].plot(
-        time,
-        combined["power_difference_w"]
+        df.index,
+        df["transformer_service_difference_w"]
     )
 
     axes[1].axhline(
@@ -1095,430 +1618,741 @@ def plot_power_comparison(
         linewidth=0.8
     )
 
-    format_axis(
-        axes[1],
-        "Transformer-to-Service Real Power Difference",
-        "Power (W)"
+    axes[1].set_title(
+        "Transformer-to-Service Real Power Difference"
     )
 
+    axes[1].set_ylabel("Power (W)")
 
-    # Coincident apparent demand.
+
+    # --------------------------------------------------------
+    # Graph 3: Coincident apparent power
+    # --------------------------------------------------------
+
     axes[2].plot(
-        time,
-        transformer["input_apparent_power_kva"],
+        df.index,
+        df["transformer_input_apparent_power_kva"],
         label="Transformer input"
     )
 
     axes[2].plot(
-        time,
-        combined["service_apparent_power_kva"],
+        df.index,
+        df["combined_service_apparent_power_kva"],
         linestyle="--",
         label="Combined residential services"
     )
 
-    format_axis(
-        axes[2],
-        "Coincident Apparent Power Demand",
-        "Power (kVA)"
+    axes[2].set_title(
+        "Coincident Apparent Power Demand"
     )
+
+    axes[2].set_ylabel("Power (kVA)")
+
+    axes[2].set_xlabel("Time (PDT)")
 
     axes[2].legend()
 
-    format_time_axis(axes[2])
 
-    figure.autofmt_xdate(
-        rotation=30
+    # --------------------------------------------------------
+    # Final formatting
+    # --------------------------------------------------------
+
+    for ax in axes:
+        format_time_axis(ax)
+
+    fig.autofmt_xdate()
+
+    fig.tight_layout(
+        rect=[0, 0, 1, 0.94]
     )
 
     save_figure(
-        figure,
+        fig,
         "power_comparison.png"
     )
 
-    return combined
+    return fig
 
 
 # ============================================================
-# 14. DAILY ENERGY CALCULATION
+# 14. HOUSE SUMMARY TABLE
 # ============================================================
 
-def calculate_energy_kwh(power_w):
+def create_house_summary(houses):
 
-    interval_hours = SAMPLE_INTERVAL / 3600.0
+    summary = []
 
-    return (
-        power_w.sum()
-        * interval_hours
-        / 1000.0
-    )
+    for number, df in houses.items():
 
-
-# ============================================================
-# 15. PRINT AND SAVE NUMERICAL RESULTS
-# ============================================================
-
-def summarize_results(
-    houses,
-    transformer,
-    combined,
-    transformer_kva,
-    case_name
-):
-
-    summary_rows = []
-
-    print("\n" + "=" * 60)
-    print("RESIDENTIAL LOAD SUMMARY")
-    print("=" * 60)
-
-    for number, house in houses.items():
-
-        voltage_pu = house[
-            [
-                "voltage_1_pu",
-                "voltage_2_pu",
-                "voltage_12_pu"
-            ]
-        ]
-
-        minimum_voltage = voltage_pu.min().min()
-        maximum_voltage = voltage_pu.max().max()
-
-        voltage_pass = (
-            minimum_voltage >= VOLTAGE_MIN_PU
-            and maximum_voltage <= VOLTAGE_MAX_PU
-        )
-
-        peak_power = (
-            house["meter_real_power_w"].max() / 1000
-        )
-
-        peak_time = (
-            house["meter_real_power_w"].idxmax()
-        )
-
-        nominal_energy = calculate_energy_kwh(
-            house["nominal_house_power_w"]
-        )
-
-        household_energy = calculate_energy_kwh(
-            house["actual_house_power_w"]
-        )
-
-        waterheater_energy = calculate_energy_kwh(
-            house["waterheater_power_w"]
-        )
-
-        service_energy = calculate_energy_kwh(
-            house["meter_real_power_w"]
-        )
-
-        water_volume = (
-            house["water_draw_gpm"].sum()
-            * SAMPLE_INTERVAL / 60.0
-        )
-
-        print(f"\nHouse {number}")
-        print(f"  Peak service power: {peak_power:.4f} kW")
-        print(f"  Peak time: {peak_time}")
-        print(f"  Minimum voltage: {minimum_voltage:.5f} pu")
-        print(f"  Maximum voltage: {maximum_voltage:.5f} pu")
-        print(f"  Voltage pass: {voltage_pass}")
-        print(f"  Nominal household energy: {nominal_energy:.4f} kWh")
-        print(f"  Estimated household energy: {household_energy:.4f} kWh")
-        print(f"  Water heater energy: {waterheater_energy:.4f} kWh")
-        print(f"  Total service energy: {service_energy:.4f} kWh")
-        print(f"  Total water consumption: {water_volume:.4f} gal")
-
-        summary_rows.append({
-
-            "case": case_name,
-            "house": number,
-            "peak_service_kw": peak_power,
-            "peak_time": peak_time,
-            "minimum_voltage_pu": minimum_voltage,
-            "maximum_voltage_pu": maximum_voltage,
-            "voltage_pass": voltage_pass,
-            "nominal_house_energy_kwh": nominal_energy,
-            "estimated_house_energy_kwh": household_energy,
-            "waterheater_energy_kwh": waterheater_energy,
-            "service_energy_kwh": service_energy,
-            "water_consumption_gal": water_volume
-
-        })
-
-
-    # --------------------------------------------------------
-    # Transformer summary
-    # --------------------------------------------------------
-
-    peak_kva = (
-        transformer["input_apparent_power_kva"].max()
-    )
-
-    peak_loading = (
-        transformer["loading_percent"].max()
-    )
-
-    peak_time = (
-        transformer["input_apparent_power_kva"].idxmax()
-    )
-
-    overload_samples = (
-        transformer["loading_percent"] > 100.0
-    ).sum()
-
-    overload_minutes = (
-        overload_samples * SAMPLE_INTERVAL / 60.0
-    )
-
-    input_energy = calculate_energy_kwh(
-        transformer["input_real_power_w"]
-    )
-
-    service_energy = calculate_energy_kwh(
-        combined["service_real_power_w"]
-    )
-
-    energy_difference = input_energy - service_energy
-
-    all_minimum_voltage = min(
-        row["minimum_voltage_pu"]
-        for row in summary_rows
-    )
-
-    all_maximum_voltage = max(
-        row["maximum_voltage_pu"]
-        for row in summary_rows
-    )
-
-    voltage_pass = all(
-        row["voltage_pass"]
-        for row in summary_rows
-    )
-
-    loading_pass = peak_loading <= 100.0
-
-    overall_pass = voltage_pass and loading_pass
-
-    print("\n" + "=" * 60)
-    print("TRANSFORMER SUMMARY")
-    print("=" * 60)
-
-    print(f"Transformer rating: {transformer_kva:g} kVA")
-    print(f"Peak input demand: {peak_kva:.4f} kVA")
-    print(f"Peak loading: {peak_loading:.4f} %")
-    print(f"Peak demand time: {peak_time}")
-    print(f"Overload duration: {overload_minutes:.2f} min")
-    print(f"Minimum service voltage: {all_minimum_voltage:.5f} pu")
-    print(f"Maximum service voltage: {all_maximum_voltage:.5f} pu")
-    print(f"Transformer input energy: {input_energy:.4f} kWh")
-    print(f"Combined service energy: {service_energy:.4f} kWh")
-    print(f"Energy difference: {energy_difference:.4f} kWh")
-    print(f"Loading pass: {loading_pass}")
-    print(f"Voltage pass: {voltage_pass}")
-    print(f"Overall case pass: {overall_pass}")
-
-    # Identify first limiting condition.
-
-    violation = (
-        transformer["loading_percent"] > 100.0
-    )
-
-    for house in houses.values():
-
-        for column in [
+        voltage_columns = [
             "voltage_1_pu",
             "voltage_2_pu",
             "voltage_12_pu"
-        ]:
+        ]
 
-            violation = violation | (
-                house[column] < VOLTAGE_MIN_PU
-            ) | (
-                house[column] > VOLTAGE_MAX_PU
-            )
+        minimum_voltage = (
+            df[voltage_columns].min().min()
+        )
 
-    first_violation = (
-        violation[violation].index[0]
-        if violation.any()
-        else None
-    )
+        maximum_voltage = (
+            df[voltage_columns].max().max()
+        )
 
-    print(f"First limiting condition: {first_violation}")
+        voltage_violation = (
+            (df[voltage_columns] < VOLTAGE_MIN_PU)
+            | (df[voltage_columns] > VOLTAGE_MAX_PU)
+        ).any(axis=1)
 
+        voltage_pass = not voltage_violation.any()
 
-    # --------------------------------------------------------
-    # Save numerical summaries
-    # --------------------------------------------------------
+        peak_time = df[
+            "service_real_power_w"
+        ].idxmax()
 
-    pd.DataFrame(summary_rows).to_csv(
+        nominal_energy = (
+            df["nominal_household_power_w"].sum()
+            * DT_HOURS / 1000.0
+        )
+
+        actual_energy = df[
+            "household_energy_kwh"
+        ].sum()
+
+        summary.append({
+
+            "case": CASE_NAME,
+
+            "transformer_rating_kva": TRANSFORMER_KVA,
+
+            "house": number,
+
+            "peak_nominal_household_power_w":
+                df["nominal_household_power_w"].max(),
+
+            "peak_actual_household_power_w":
+                df["actual_household_power_w"].max(),
+
+            "peak_service_real_power_kw":
+                df["service_real_power_w"].max() / 1000.0,
+
+            "peak_service_apparent_power_kva":
+                df["service_apparent_power_va"].max()
+                / 1000.0,
+
+            "peak_service_time":
+                peak_time,
+
+            "peak_service_current_a":
+                df[
+                    ["current_1_a", "current_2_a"]
+                ].max().max(),
+
+            "minimum_voltage_pu":
+                minimum_voltage,
+
+            "maximum_voltage_pu":
+                maximum_voltage,
+
+            "minimum_L1_voltage_v":
+                df["voltage_1_v"].min(),
+
+            "minimum_L2_voltage_v":
+                df["voltage_2_v"].min(),
+
+            "minimum_LL_voltage_v":
+                df["voltage_12_v"].min(),
+
+            "voltage_violation_minutes":
+                voltage_violation.sum() * DT_MINUTES,
+
+            "voltage_pass":
+                voltage_pass,
+
+            "nominal_household_energy_kwh":
+                nominal_energy,
+
+            "household_energy_kwh":
+                actual_energy,
+
+            "household_energy_difference_kwh":
+                actual_energy - nominal_energy,
+
+            "waterheater_energy_kwh":
+                df["waterheater_energy_kwh"].sum(),
+
+            "total_service_energy_kwh":
+                df["service_energy_kwh"].sum(),
+
+            "total_water_draw_gal":
+                df["water_volume_gal"].sum(),
+
+            "minimum_tank_temperature_f":
+                df["tank_temperature_f"].min(),
+
+            "maximum_tank_temperature_f":
+                df["tank_temperature_f"].max()
+        })
+
+    summary_df = pd.DataFrame(summary)
+
+    summary_df.to_csv(
         OUTPUT_DIR / "house_summary.csv",
         index=False
     )
 
-    transformer_summary = pd.DataFrame([{
+    return summary_df
 
-        "case": case_name,
-        "transformer_rating_kva": transformer_kva,
-        "peak_input_kva": peak_kva,
-        "peak_loading_percent": peak_loading,
-        "peak_time": peak_time,
-        "overload_duration_minutes": overload_minutes,
-        "minimum_service_voltage_pu": all_minimum_voltage,
-        "maximum_service_voltage_pu": all_maximum_voltage,
-        "input_energy_kwh": input_energy,
-        "service_energy_kwh": service_energy,
-        "energy_difference_kwh": energy_difference,
-        "loading_pass": loading_pass,
-        "voltage_pass": voltage_pass,
-        "overall_pass": overall_pass,
-        "first_violation_time": first_violation
 
-    }])
+# ============================================================
+# 15. TRANSFORMER SUMMARY TABLE
+# ============================================================
 
-    transformer_summary.to_csv(
+def create_transformer_summary(
+    transformer,
+    combined,
+    houses,
+    house_summary
+):
+
+    peak_time = transformer[
+        "input_apparent_power_kva"
+    ].idxmax()
+
+    overloaded = transformer["overloaded"]
+
+    overload_minutes = (
+        overloaded.sum() * DT_MINUTES
+    )
+
+    minimum_voltage = house_summary[
+        "minimum_voltage_pu"
+    ].min()
+
+    maximum_voltage = house_summary[
+        "maximum_voltage_pu"
+    ].max()
+
+    voltage_pass = bool(
+        house_summary["voltage_pass"].all()
+    )
+
+    loading_pass = not bool(overloaded.any())
+
+    # Determine the first loading or voltage violation.
+
+    any_violation = overloaded.copy()
+
+    for house in houses.values():
+
+        voltage_columns = [
+            "voltage_1_pu",
+            "voltage_2_pu",
+            "voltage_12_pu"
+        ]
+
+        voltage_violation = (
+            (house[voltage_columns] < VOLTAGE_MIN_PU)
+            | (house[voltage_columns] > VOLTAGE_MAX_PU)
+        ).any(axis=1)
+
+        any_violation = (
+            any_violation | voltage_violation
+        )
+
+    if any_violation.any():
+
+        first_violation_time = (
+            any_violation[any_violation].index[0]
+        )
+
+    else:
+
+        first_violation_time = "None"
+
+
+    # Sum individual noncoincident peak demands.
+
+    sum_individual_peaks_kw = sum(
+        house["service_real_power_w"].max() / 1000.0
+        for house in houses.values()
+    )
+
+    coincident_peak_kw = (
+        combined["combined_service_real_power_w"].max()
+        / 1000.0
+    )
+
+    diversity_factor = (
+        sum_individual_peaks_kw / coincident_peak_kw
+        if coincident_peak_kw > 0
+        else np.nan
+    )
+
+    summary = {
+
+        "case": CASE_NAME,
+
+        "ZIP_Z": ZIP_Z,
+
+        "ZIP_I": ZIP_I,
+
+        "ZIP_P": ZIP_P,
+
+        "transformer_rating_kva":
+            TRANSFORMER_KVA,
+
+        "peak_transformer_input_kva":
+            transformer["input_apparent_power_kva"].max(),
+
+        "peak_transformer_input_kw":
+            transformer["input_real_power_w"].max()
+            / 1000.0,
+
+        "peak_transformer_loading_percent":
+            transformer["loading_percent"].max(),
+
+        "peak_transformer_time":
+            peak_time,
+
+        "peak_primary_current_a":
+            transformer["primary_current_a"].max(),
+
+        "peak_secondary_L1_current_a":
+            transformer["secondary_current_1_a"].max(),
+
+        "peak_secondary_L2_current_a":
+            transformer["secondary_current_2_a"].max(),
+
+        "secondary_current_source":
+            transformer["secondary_current_source"].iloc[0],
+
+        "peak_coincident_service_kva":
+            combined[
+                "combined_service_apparent_power_kva"
+            ].max(),
+
+        "peak_coincident_service_kw":
+            coincident_peak_kw,
+
+        "sum_individual_service_peaks_kw":
+            sum_individual_peaks_kw,
+
+        "real_power_diversity_factor":
+            diversity_factor,
+
+        "minimum_service_voltage_pu":
+            minimum_voltage,
+
+        "maximum_service_voltage_pu":
+            maximum_voltage,
+
+        "overload_duration_minutes":
+            overload_minutes,
+
+        "first_violation_time":
+            first_violation_time,
+
+        "transformer_input_energy_kwh":
+            transformer["input_energy_kwh"].sum(),
+
+        "transformer_output_energy_kwh":
+            transformer["output_energy_kwh"].sum(),
+
+        "combined_household_energy_kwh":
+            house_summary["household_energy_kwh"].sum(),
+
+        "combined_waterheater_energy_kwh":
+            house_summary["waterheater_energy_kwh"].sum(),
+
+        "combined_service_energy_kwh":
+            combined["combined_service_energy_kwh"].sum(),
+
+        "transformer_loss_energy_kwh":
+            transformer[
+                "transformer_loss_energy_kwh"
+            ].sum(),
+
+        "transformer_to_service_energy_difference_kwh":
+            combined["energy_difference_kwh"].sum(),
+
+        "maximum_transformer_service_difference_w":
+            combined[
+                "transformer_service_difference_w"
+            ].max(),
+
+        "loading_pass":
+            loading_pass,
+
+        "voltage_pass":
+            voltage_pass,
+
+        "overall_pass":
+            loading_pass and voltage_pass
+    }
+
+    summary_df = pd.DataFrame([summary])
+
+    summary_df.to_csv(
         OUTPUT_DIR / "transformer_summary.csv",
         index=False
     )
 
+    return summary_df
+
 
 # ============================================================
-# 16. MAIN EXECUTION
+# 16. PRINT SIMULATION SUMMARY
+# ============================================================
+
+def print_summary(house_summary, transformer_summary):
+
+    transformer = transformer_summary.iloc[0]
+
+    print("\n" + "=" * 65)
+
+    print("GRIDLAB-D SIMULATION RESULTS")
+
+    print("=" * 65)
+
+    print(f"ZIP case: {CASE_NAME}")
+
+    print(f"ZIP fractions: {ZIP_LABEL}")
+
+    print(
+        f"Transformer rating: "
+        f"{TRANSFORMER_KVA:g} kVA"
+    )
+
+    print(
+        f"Simulation samples: "
+        f"{EXPECTED_SAMPLES}"
+    )
+
+    print(
+        f"Recording interval: "
+        f"{RECORD_INTERVAL} seconds"
+    )
+
+    print(f"Output directory: {OUTPUT_DIR}")
+
+
+    # --------------------------------------------------------
+    # Individual residential results
+    # --------------------------------------------------------
+
+    for _, house in house_summary.iterrows():
+
+        print("\n" + "-" * 65)
+
+        print(f"HOUSE {int(house['house'])}")
+
+        print("-" * 65)
+
+        print(
+            f"Peak household demand: "
+            f"{house['peak_actual_household_power_w']:.2f} W"
+        )
+
+        print(
+            f"Peak service demand: "
+            f"{house['peak_service_real_power_kw']:.3f} kW"
+        )
+
+        print(
+            f"Peak apparent power: "
+            f"{house['peak_service_apparent_power_kva']:.3f} kVA"
+        )
+
+        print(
+            f"Minimum service voltage: "
+            f"{house['minimum_voltage_pu']:.6f} pu"
+        )
+
+        print(
+            f"Maximum service voltage: "
+            f"{house['maximum_voltage_pu']:.6f} pu"
+        )
+
+        print(
+            f"Household energy: "
+            f"{house['household_energy_kwh']:.3f} kWh"
+        )
+
+        print(
+            f"Water heater energy: "
+            f"{house['waterheater_energy_kwh']:.3f} kWh"
+        )
+
+        print(
+            f"Total service energy: "
+            f"{house['total_service_energy_kwh']:.3f} kWh"
+        )
+
+        print(
+            f"Total water draw: "
+            f"{house['total_water_draw_gal']:.3f} gal"
+        )
+
+        print(
+            "Voltage requirement: "
+            + (
+                "PASS"
+                if house["voltage_pass"]
+                else "FAIL"
+            )
+        )
+
+
+    # --------------------------------------------------------
+    # Shared transformer results
+    # --------------------------------------------------------
+
+    print("\n" + "=" * 65)
+
+    print("SHARED DISTRIBUTION TRANSFORMER")
+
+    print("=" * 65)
+
+    print(
+        f"Peak transformer demand: "
+        f"{transformer['peak_transformer_input_kva']:.3f} kVA"
+    )
+
+    print(
+        f"Peak transformer loading: "
+        f"{transformer['peak_transformer_loading_percent']:.3f}%"
+    )
+
+    print(
+        f"Peak demand time: "
+        f"{transformer['peak_transformer_time']}"
+    )
+
+    print(
+        f"Peak primary current: "
+        f"{transformer['peak_primary_current_a']:.3f} A"
+    )
+
+    print(
+        f"Peak secondary L1 current: "
+        f"{transformer['peak_secondary_L1_current_a']:.3f} A"
+    )
+
+    print(
+        f"Peak secondary L2 current: "
+        f"{transformer['peak_secondary_L2_current_a']:.3f} A"
+    )
+
+    print(
+        f"Secondary current source: "
+        f"{transformer['secondary_current_source']}"
+    )
+
+    print(
+        f"Minimum service voltage: "
+        f"{transformer['minimum_service_voltage_pu']:.6f} pu"
+    )
+
+    print(
+        f"Maximum service voltage: "
+        f"{transformer['maximum_service_voltage_pu']:.6f} pu"
+    )
+
+    print(
+        f"Overload duration: "
+        f"{transformer['overload_duration_minutes']:.1f} minutes"
+    )
+
+    print(
+        f"First violation: "
+        f"{transformer['first_violation_time']}"
+    )
+
+    print(
+        f"Transformer input energy: "
+        f"{transformer['transformer_input_energy_kwh']:.3f} kWh"
+    )
+
+    print(
+        f"Combined residential energy: "
+        f"{transformer['combined_service_energy_kwh']:.3f} kWh"
+    )
+
+    print(
+        f"Energy difference: "
+        f"{transformer['transformer_to_service_energy_difference_kwh']:.6f} kWh"
+    )
+
+    print(
+        f"Maximum power difference: "
+        f"{transformer['maximum_transformer_service_difference_w']:.3f} W"
+    )
+
+    print(
+        f"Real-power diversity factor: "
+        f"{transformer['real_power_diversity_factor']:.4f}"
+    )
+
+    print(
+        "\nTransformer loading requirement: "
+        + (
+            "PASS"
+            if transformer["loading_pass"]
+            else "FAIL"
+        )
+    )
+
+    print(
+        "Service voltage requirement: "
+        + (
+            "PASS"
+            if transformer["voltage_pass"]
+            else "FAIL"
+        )
+    )
+
+    print(
+        "Overall simulation result: "
+        + (
+            "PASS"
+            if transformer["overall_pass"]
+            else "FAIL"
+        )
+    )
+
+    print("=" * 65)
+
+
+# ============================================================
+# 17. MAIN PROGRAM
 # ============================================================
 
 def main():
 
     parser = argparse.ArgumentParser(
-        description="Generate GridLAB-D simulation plots."
+        description=(
+            "Process GridLAB-D residential and "
+            "transformer simulation results."
+        )
     )
 
     parser.add_argument(
         "--show",
         action="store_true",
-        help="Display graphs after saving."
+        help="Display generated graphs."
     )
 
     args = parser.parse_args()
 
-    PLOT_DIR.mkdir(
-        parents=True,
-        exist_ok=True
+    print("\nProcessing GridLAB-D simulation results...")
+
+    print(f"ZIP case: {CASE_NAME}")
+
+    print(f"ZIP fractions: {ZIP_LABEL}")
+
+    print(
+        f"Transformer rating: "
+        f"{TRANSFORMER_KVA:g} kVA"
     )
 
-    transformer_kva = read_constant(
-        "TRANSFORMER_KVA"
-    )
+    print(f"Reading results from: {OUTPUT_DIR}")
 
-    zip_z = read_constant("ZIP_Z")
-    zip_i = read_constant("ZIP_I")
-    zip_p = read_constant("ZIP_P")
 
-    case_name = (
-        f"Z={zip_z:g}, "
-        f"I={zip_i:g}, "
-        f"P={zip_p:g}"
-    )
-
-    print("=" * 60)
-    print("GRIDLAB-D RESULTS PROCESSING")
-    print("=" * 60)
-
-    print(f"ZIP case: {case_name}")
-    print(f"Transformer rating: {transformer_kva:g} kVA")
+    # --------------------------------------------------------
+    # Process individual houses
+    # --------------------------------------------------------
 
     houses = {}
 
-    # Read and validate all simulation results.
+    for house_number in [1, 2, 3]:
 
-    for number in HOUSE_NUMBERS:
+        houses[house_number] = process_house(
+            house_number
+        )
 
-        houses[number] = process_house(number)
 
-    transformer = process_transformer(
-        transformer_kva
+    # --------------------------------------------------------
+    # Process transformer and coincident demand
+    # --------------------------------------------------------
+
+    transformer = process_transformer(houses)
+
+    combined = combine_service_data(
+        houses,
+        transformer
     )
 
-    # Generate residential figures.
 
-    for number, house in houses.items():
+    # --------------------------------------------------------
+    # Generate individual house graphs
+    # --------------------------------------------------------
+
+    for house_number, house_data in houses.items():
 
         plot_house(
-            number,
-            house,
-            case_name
+            house_number,
+            house_data
         )
 
-        house.to_csv(
-            OUTPUT_DIR / f"house{number}_processed.csv"
-        )
 
-    # Generate transformer figure.
+    # --------------------------------------------------------
+    # Generate transformer and comparison graphs
+    # --------------------------------------------------------
 
-    plot_transformer(
-        transformer,
-        transformer_kva,
-        case_name
+    plot_transformer(transformer)
+
+    plot_power_comparison(combined)
+
+
+    # --------------------------------------------------------
+    # Generate summary tables
+    # --------------------------------------------------------
+
+    house_summary = create_house_summary(
+        houses
     )
 
-    # Generate power comparison figure.
-
-    combined = plot_power_comparison(
-        houses,
-        transformer,
-        case_name
-    )
-
-    # Save processed electrical measurements.
-
-    transformer.to_csv(
-        OUTPUT_DIR / "transformer_processed.csv"
-    )
-
-    combined.to_csv(
-        OUTPUT_DIR / "combined_service_processed.csv"
-    )
-
-    # Calculate numerical summaries.
-
-    summarize_results(
-        houses,
+    transformer_summary = create_transformer_summary(
         transformer,
         combined,
-        transformer_kva,
-        case_name
+        houses,
+        house_summary
     )
 
-    print("\nAll plots and summaries generated successfully.")
+
+    # --------------------------------------------------------
+    # Display numerical results
+    # --------------------------------------------------------
+
+    print_summary(
+        house_summary,
+        transformer_summary
+    )
+
+    print("\nAll graphs and summary tables generated.")
+
+    print(f"Graphs saved to: {PLOTS_DIR}")
+
+    print(f"CSV files saved to: {OUTPUT_DIR}")
+
+
+    # --------------------------------------------------------
+    # Display or close graphs
+    # --------------------------------------------------------
 
     if args.show:
+
         plt.show()
+
     else:
+
         plt.close("all")
 
 
 # ============================================================
-# 17. RUN SCRIPT
+# 18. PROGRAM ENTRY POINT
 # ============================================================
 
 if __name__ == "__main__":
 
-    try:
-        main()
-
-    except (
-        ValueError,
-        OSError,
-        KeyError,
-        csv.Error
-    ) as error:
-
-        print("\nRESULTS PROCESSING FAILED")
-        print(error)
-
-        raise SystemExit(1)
-
-
-# ============================================================
-# END OF GENERATE_PLOTS.PY
-# ============================================================
+    main()
