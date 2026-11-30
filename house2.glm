@@ -20,7 +20,7 @@ object triplex_line {
     phases CS;
     from secondary_node;
     to mr_meter2;
-    length 0;
+    length 1;
     configuration triplex_line_config;
 }
 
