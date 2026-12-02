@@ -41,6 +41,12 @@ LINESTYLES = {
     "constant_impedance": "-.",
     "mixed_zip": ":"
 }
+COLORS = {
+    "constant_power": "#1f77b4",
+    "constant_current": "#ff7f0e",
+    "constant_impedance": "#2ca02c",
+    "mixed_zip": "#d62728"
+}
 
 EXPECTED = pd.date_range(
     "2025-09-01",
@@ -981,113 +987,87 @@ def main():
     # ========================================================
     # 18. FIGURE 1 - DAILY DEMAND COMPARISON
     # ========================================================
-
-    fig, axes = plt.subplots(
-        4,
-        1,
-        figsize=(12, 11),
-        sharex=True
-    )
-
-    fig.suptitle(
-        f"Daily Demand Comparison - {rating}",
-        fontsize=15
-    )
+    fig, axes = plt.subplots(4, 2, figsize=(15, 11), sharex=True)
+    fig.suptitle(f"Daily Demand Comparison - {rating}", fontsize=16)
 
     demand_plots = [
-
-        (
-            "household_kw",
-            "Combined Household Demand",
-            "Power (kW)"
-        ),
-
-        (
-            "waterheater_kw",
-            "Combined Water Heater Demand",
-            "Power (kW)"
-        ),
-
-        (
-            "service_kw",
-            "Combined Residential Service Demand",
-            "Power (kW)"
-        ),
-
-        (
-            "transformer_kva",
-            "Transformer Input Apparent Power",
-            "Power (kVA)"
-        )
-
+        ("household_kw", "Household Demand", "kW", "W"),
+        ("waterheater_kw", "Water Heater Demand", "kW", "W"),
+        ("service_kw", "Combined Service Demand", "kW", "W"),
+        ("transformer_kva", "Transformer Apparent Power", "kVA", "VA")
     ]
 
-    for ax, (key, title, ylabel) in zip(
-        axes,
-        demand_plots
-    ):
+    for row, (key, title, unit, diff_unit) in enumerate(demand_plots):
+        ax_abs = axes[row, 0]
+        ax_diff = axes[row, 1]
+        baseline_curve = curves["constant_power"][key]
 
         for case in CASES:
+            values = curves[case][key]
 
-            ax.plot(
-                EXPECTED,
-                curves[case][key],
+            # Absolute demand
+            ax_abs.plot(
+                EXPECTED, values,
                 label=LABELS[case],
                 linestyle=LINESTYLES[case],
-                linewidth=1.2
+                color=COLORS[case],
+                linewidth=1.1
             )
 
-        ax.set_title(title)
+            # Difference relative to constant power
+            if case != "constant_power":
+                difference = (values - baseline_curve) * 1000
 
-        ax.set_ylabel(ylabel)
+                ax_diff.plot(
+                    EXPECTED, difference,
+                    label=LABELS[case],
+                    linestyle=LINESTYLES[case],
+                    color=COLORS[case],
+                    linewidth=1.1
+                )
 
-        ax.set_ylim(bottom=0)
+        ax_abs.set_title(title)
+        ax_abs.set_ylabel(f"Power ({unit})")
+        ax_abs.set_ylim(bottom=0)
 
-        format_time_axis(ax)
+        ax_diff.set_title(f"{title} Difference")
+        ax_diff.set_ylabel(f"Difference ({diff_unit})")
+        ax_diff.axhline(0, color="black", linestyle="--", linewidth=0.8)
 
-    axes[0].legend(
-        loc="upper left",
-        ncol=2
+        ax_diff.ticklabel_format(
+            axis="y", style="plain", useOffset=False
+        )
+
+        format_time_axis(ax_abs)
+        format_time_axis(ax_diff)
+
+    axes[0, 0].legend(loc="best", fontsize=9, ncol=2)
+    axes[0, 1].legend(loc="best", fontsize=9)
+    axes[-1, 0].set_xlabel("Local Time (PDT)")
+    axes[-1, 1].set_xlabel("Local Time (PDT)")
+
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    fig.savefig(
+        plots / "daily_demand_comparison.png",
+        dpi=600, bbox_inches="tight"
     )
+    print("Saved: daily_demand_comparison.png")
 
-    axes[-1].set_xlabel(
-        "Local Time (PDT)"
-    )
-
-    save_figure(
-        fig,
-        plots,
-        "daily_demand_comparison",
-        args.show
-    )
-
+    if not args.show:
+        plt.close(fig)
 
     # ========================================================
     # 19. FIGURE 2 - SOURCE-TO-SERVICE POWER COMPARISON
     # ========================================================
+    fig, axes = plt.subplots(2, 1, figsize=(12, 7), sharex=True)
+    fig.suptitle(f"Source-to-Service Power Comparison - {rating}", fontsize=16)
 
-    fig, axes = plt.subplots(
-        2,
-        1,
-        figsize=(12, 7),
-        sharex=True
-    )
-
-    fig.suptitle(
-        f"Source-to-Service Power Comparison - {rating}",
-        fontsize=15
-    )
-
-
-    # --------------------------------------------------------
-    # Upper plot: Constant power baseline
-    # --------------------------------------------------------
-
+    # Absolute real power comparison
     axes[0].plot(
         EXPECTED,
         curves["constant_power"]["transformer_kw"],
         label="Transformer Input",
-        linewidth=1.5
+        linewidth=1.8
     )
 
     axes[0].plot(
@@ -1098,175 +1078,127 @@ def main():
         linewidth=1.2
     )
 
-    axes[0].set_title(
-        "Transformer Input and Combined Service Real Power "
-        "(Constant Power Case)"
-    )
-
-    axes[0].set_ylabel(
-        "Real Power (kW)"
-    )
-
+    axes[0].set_title("Transformer Input and Service Real Power (Constant Power)")
+    axes[0].set_ylabel("Real Power (kW)")
     axes[0].set_ylim(bottom=0)
-
-    axes[0].legend()
-
+    axes[0].legend(loc="best")
     format_time_axis(axes[0])
 
-
-    # --------------------------------------------------------
-    # Lower plot: Power difference for all ZIP cases
-    # --------------------------------------------------------
-
+    # Power difference for all ZIP cases
     for case in CASES:
-
         axes[1].plot(
             EXPECTED,
             curves[case]["power_difference_w"],
             label=LABELS[case],
             linestyle=LINESTYLES[case],
-            linewidth=1.2
+            color=COLORS[case],
+            linewidth=1.1
         )
 
-    axes[1].set_title(
-        "Transformer Input Minus Combined Service Power"
-    )
-
-    axes[1].set_ylabel(
-        "Power Difference (W)"
-    )
-
-    axes[1].set_xlabel(
-        "Local Time (PDT)"
-    )
-
-    axes[1].axhline(
-        0,
-        linestyle="--",
-        linewidth=0.8,
-        color="black"
-    )
-
-    axes[1].legend(
-        ncol=2
-    )
-
+    axes[1].set_title("Transformer Input Minus Combined Service Power")
+    axes[1].set_ylabel("Power Difference (W)")
+    axes[1].set_xlabel("Local Time (PDT)")
+    axes[1].axhline(0, color="black", linestyle="--", linewidth=0.8)
+    axes[1].legend(loc="best", ncol=2)
+    axes[1].ticklabel_format(axis="y", style="plain", useOffset=False)
     format_time_axis(axes[1])
 
-    save_figure(
-        fig,
-        plots,
-        "source_service_comparison",
-        args.show
+    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    fig.savefig(
+        plots / "source_service_comparison.png",
+        dpi=600, bbox_inches="tight"
     )
+    print("Saved: source_service_comparison.png")
 
+    if not args.show:
+        plt.close(fig)
 
     # ========================================================
     # 20. FIGURE 3 - SERVICE VOLTAGE COMPARISON
     # ========================================================
-
-    fig, axes = plt.subplots(
-        2,
-        1,
-        figsize=(12, 7),
-        sharex=True
-    )
-
-    fig.suptitle(
-        f"Residential Service Voltage Comparison - {rating}",
-        fontsize=15
-    )
+    fig, axes = plt.subplots(2, 2, figsize=(15, 7), sharex=True)
+    fig.suptitle(f"Residential Service Voltage Comparison - {rating}", fontsize=16)
 
     voltage_plots = [
-
-        (
-            "minimum_voltage",
-            "Minimum Residential Service Voltage"
-        ),
-
-        (
-            "maximum_voltage",
-            "Maximum Residential Service Voltage"
-        )
-
+        ("minimum_voltage", "Minimum Service Voltage"),
+        ("maximum_voltage", "Maximum Service Voltage")
     ]
 
-    for ax, (key, title) in zip(
-        axes,
-        voltage_plots
-    ):
+    for row, (key, title) in enumerate(voltage_plots):
+        ax_abs = axes[row, 0]
+        ax_diff = axes[row, 1]
+        baseline_curve = curves["constant_power"][key]
 
         for case in CASES:
+            values = curves[case][key]
 
-            ax.plot(
-                EXPECTED,
-                curves[case][key],
+            # Absolute service voltage
+            ax_abs.plot(
+                EXPECTED, values,
                 label=LABELS[case],
                 linestyle=LINESTYLES[case],
-                linewidth=1.2
+                color=COLORS[case],
+                linewidth=1.1
             )
 
-        ax.set_title(title)
+            # Voltage difference in micro-per-unit
+            if case != "constant_power":
+                difference = (values - baseline_curve) * 1e6
 
-        ax.set_ylabel(
-            "Voltage (p.u.)"
+                ax_diff.plot(
+                    EXPECTED, difference,
+                    label=LABELS[case],
+                    linestyle=LINESTYLES[case],
+                    color=COLORS[case],
+                    linewidth=1.1
+                )
+
+        ax_abs.set_title(title)
+        ax_abs.set_ylabel("Voltage (p.u.)")
+        ax_abs.ticklabel_format(
+            axis="y", style="plain", useOffset=False
         )
 
-        ax.ticklabel_format(
-            axis="y",
-            style="plain",
-            useOffset=False
+        ax_diff.set_title(f"{title} Difference")
+        ax_diff.set_ylabel("Difference (micro-p.u.)")
+        ax_diff.ticklabel_format(
+            axis="y", style="plain", useOffset=False
         )
+        ax_diff.axhline(0, color="black", linestyle="--", linewidth=0.8)
 
-        format_time_axis(ax)
-
-
-        # Show voltage limits if a violation occurs.
-        # Otherwise, retain the detailed voltage scale.
-
-        lowest = min(
-            curves[case][key].min()
-            for case in CASES
-        )
-
-        highest = max(
-            curves[case][key].max()
-            for case in CASES
-        )
+        # Display voltage limits when exceeded
+        lowest = min(curves[case][key].min() for case in CASES)
+        highest = max(curves[case][key].max() for case in CASES)
 
         if lowest < MIN_VOLTAGE:
-
-            ax.axhline(
-                MIN_VOLTAGE,
-                color="red",
-                linestyle="--",
-                label="Lower Voltage Limit"
+            ax_abs.axhline(
+                MIN_VOLTAGE, color="red",
+                linestyle="--", label="Lower Voltage Limit"
             )
 
         if highest > MAX_VOLTAGE:
-
-            ax.axhline(
-                MAX_VOLTAGE,
-                color="red",
-                linestyle="--",
-                label="Upper Voltage Limit"
+            ax_abs.axhline(
+                MAX_VOLTAGE, color="red",
+                linestyle="--", label="Upper Voltage Limit"
             )
 
-        ax.legend(
-            ncol=2
-        )
+        format_time_axis(ax_abs)
+        format_time_axis(ax_diff)
 
-    axes[-1].set_xlabel(
-        "Local Time (PDT)"
+    axes[0, 0].legend(loc="best", fontsize=9, ncol=2)
+    axes[0, 1].legend(loc="best", fontsize=9)
+    axes[-1, 0].set_xlabel("Local Time (PDT)")
+    axes[-1, 1].set_xlabel("Local Time (PDT)")
+
+    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    fig.savefig(
+        plots / "zip_voltage_comparison.png",
+        dpi=600, bbox_inches="tight"
     )
+    print("Saved: zip_voltage_comparison.png")
 
-    save_figure(
-        fig,
-        plots,
-        "zip_voltage_comparison",
-        args.show
-    )
-
+    if not args.show:
+        plt.close(fig)
 
     # ========================================================
     # 21. PRINT ZIP COMPARISON RESULTS
