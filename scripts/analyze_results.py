@@ -3,19 +3,24 @@ EE 5/430 - Analytical Methods for Power Systems
 GridLAB-D Term Project
 
 Task 2: Measure Demand and Compare Load Models
-Compare four ZIP cases at a common transformer rating.
+Task 3: Transformer Rating Verification
 """
+
 import argparse
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
+
 # ============================================================
 # 1. PROJECT CONFIGURATION
 # ============================================================
+
 ROOT = Path(__file__).resolve().parent.parent
+
 CASES = {
     "constant_power": (0.0, 0.0, 1.0),
     "constant_current": (0.0, 1.0, 0.0),
@@ -23,12 +28,19 @@ CASES = {
     "mixed_zip": (0.4, 0.3, 0.3)
 }
 
-LABELS = [
-    "Constant Power",
-    "Constant Current",
-    "Constant Impedance",
-    "Mixed ZIP"
-]
+LABELS = {
+    "constant_power": "Constant Power",
+    "constant_current": "Constant Current",
+    "constant_impedance": "Constant Impedance",
+    "mixed_zip": "Mixed ZIP"
+}
+
+LINESTYLES = {
+    "constant_power": "-",
+    "constant_current": "--",
+    "constant_impedance": "-.",
+    "mixed_zip": ":"
+}
 
 EXPECTED = pd.date_range(
     "2025-09-01",
@@ -38,6 +50,10 @@ EXPECTED = pd.date_range(
 
 # Simulation interval in hours
 DT = 1 / 60
+
+MIN_VOLTAGE = 0.95
+MAX_VOLTAGE = 1.05
+MAX_LOADING = 100.0
 
 
 # ============================================================
@@ -75,6 +91,11 @@ def read_csv(path, columns, timed=False):
 
     if timed:
 
+        if "timestamp" not in df.columns:
+            raise ValueError(
+                f"{path}: Missing timestamp column."
+            )
+
         df.index = pd.DatetimeIndex(
             pd.to_datetime(
                 df["timestamp"],
@@ -108,7 +129,45 @@ def energy(power_w):
 
 
 # ============================================================
-# 4. MAIN ANALYSIS
+# 4. PLOT FORMATTING
+# ============================================================
+
+def format_time_axis(ax):
+
+    ax.xaxis.set_major_locator(
+        mdates.HourLocator(interval=3)
+    )
+
+    ax.xaxis.set_major_formatter(
+        mdates.DateFormatter("%H:%M")
+    )
+
+    ax.set_xlim(
+        EXPECTED[0],
+        EXPECTED[0] + pd.Timedelta(days=1)
+    )
+
+    ax.grid(alpha=0.25)
+
+
+def save_figure(fig, folder, name, show):
+
+    fig.tight_layout()
+
+    fig.savefig(
+        folder / f"{name}.png",
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    print(f"Saved: {name}.png")
+
+    if not show:
+        plt.close(fig)
+
+
+# ============================================================
+# 5. MAIN ANALYSIS
 # ============================================================
 
 def main():
@@ -150,8 +209,8 @@ def main():
     houses = []
     checks = []
     zipchecks = []
-    curves = []
 
+    curves = {}
     reference = {}
 
     print("=" * 65)
@@ -161,7 +220,7 @@ def main():
 
 
     # ========================================================
-    # 5. PROCESS EACH ZIP CASE
+    # 6. PROCESS EACH ZIP CASE
     # ========================================================
 
     for case, (z, i, p) in CASES.items():
@@ -253,13 +312,13 @@ def main():
         qs = []
         hs = []
         ws = []
+
         voltages = []
-        errors = []
         peaks = []
 
 
         # ====================================================
-        # 6. PROCESS INDIVIDUAL HOUSES
+        # 7. PROCESS INDIVIDUAL HOUSES
         # ====================================================
 
         for n in range(1, 4):
@@ -356,9 +415,14 @@ def main():
                 h["service_reactive_power_var"]
             ) / 1000
 
+            house_voltage_violation = (
+                (hv.min(axis=1) < MIN_VOLTAGE)
+                | (hv.max(axis=1) > MAX_VOLTAGE)
+            )
+
 
             # ------------------------------------------------
-            # Save individual house summary
+            # Individual house summary
             # ------------------------------------------------
 
             houses.append({
@@ -381,6 +445,9 @@ def main():
                 "maximum_voltage_pu":
                     hv.max().max(),
 
+                "voltage_violation_minutes":
+                    int(house_voltage_violation.sum()),
+
                 "nominal_household_kwh":
                     energy(nominal),
 
@@ -397,7 +464,7 @@ def main():
 
 
             # ------------------------------------------------
-            # Save ZIP validation results
+            # ZIP validation results
             # ------------------------------------------------
 
             zipchecks.append({
@@ -422,7 +489,10 @@ def main():
                     np.sqrt(np.mean(error**2)),
 
                 "maximum_absolute_error_w":
-                    error.abs().max()
+                    error.abs().max(),
+
+                "maximum_error_time":
+                    error.abs().idxmax()
 
             })
 
@@ -447,11 +517,9 @@ def main():
 
             voltages.append(hv)
 
-            errors.append(error)
-
 
         # ====================================================
-        # 7. COMBINED RESIDENTIAL DEMAND
+        # 8. COMBINED RESIDENTIAL DEMAND
         # ====================================================
 
         service = sum(ps)
@@ -463,7 +531,7 @@ def main():
         water = sum(ws)
 
 
-        # Coincident apparent power in kVA
+        # Coincident service apparent power in kVA
 
         apparent = np.hypot(
             service,
@@ -480,7 +548,44 @@ def main():
 
 
         # ====================================================
-        # 8. POWER BALANCE AND LOSSES
+        # 9. PEAK DEMAND AND DIVERSITY
+        # ====================================================
+
+        sum_individual_peaks = sum(peaks)
+
+        coincident_peak = (
+            service.max() / 1000
+        )
+
+        if coincident_peak > 0:
+
+            diversity_factor = (
+                sum_individual_peaks
+                / coincident_peak
+            )
+
+        else:
+
+            diversity_factor = np.nan
+
+        if sum_individual_peaks > 0:
+
+            peak_reduction = (
+                (
+                    sum_individual_peaks
+                    - coincident_peak
+                )
+                / sum_individual_peaks
+                * 100
+            )
+
+        else:
+
+            peak_reduction = np.nan
+
+
+        # ====================================================
+        # 10. POWER BALANCE AND LOSSES
         # ====================================================
 
         diff = (
@@ -500,7 +605,7 @@ def main():
 
 
         # ====================================================
-        # 9. VOLTAGE AND TRANSFORMER LOADING
+        # 11. VOLTAGE AND TRANSFORMER LOADING
         # ====================================================
 
         voltage = pd.concat(
@@ -516,11 +621,13 @@ def main():
             transformer / args.rating * 100
         )
 
-        overload = loading > 100
+        overload = (
+            loading > MAX_LOADING
+        )
 
         voltage_violation = (
-            (minimum < 0.95)
-            | (maximum > 1.05)
+            (minimum < MIN_VOLTAGE)
+            | (maximum > MAX_VOLTAGE)
         )
 
         violation = (
@@ -533,13 +640,37 @@ def main():
                 violation[violation].index[0]
             )
 
+            overload_first = bool(
+                overload.loc[first_violation]
+            )
+
+            voltage_first = bool(
+                voltage_violation.loc[first_violation]
+            )
+
+            if overload_first and voltage_first:
+
+                first_violation_type = (
+                    "Loading and voltage"
+                )
+
+            elif overload_first:
+
+                first_violation_type = "Loading"
+
+            else:
+
+                first_violation_type = "Voltage"
+
         else:
 
             first_violation = ""
 
+            first_violation_type = "None"
+
 
         # ====================================================
-        # 10. ZIP CASE SUMMARY
+        # 12. ZIP CASE SUMMARY
         # ====================================================
 
         results.append({
@@ -564,11 +695,29 @@ def main():
             "peak_house3_kw":
                 peaks[2],
 
+            "sum_individual_peaks_kw":
+                sum_individual_peaks,
+
             "peak_coincident_service_kw":
-                service.max() / 1000,
+                coincident_peak,
+
+            "peak_coincident_service_time":
+                service.idxmax(),
 
             "peak_coincident_service_kva":
                 apparent.max(),
+
+            "peak_coincident_apparent_time":
+                apparent.idxmax(),
+
+            "diversity_factor":
+                diversity_factor,
+
+            "peak_reduction_percent":
+                peak_reduction,
+
+            "peak_transformer_input_kw":
+                t["input_real_power_w"].max() / 1000,
 
             "peak_transformer_input_kva":
                 transformer.max(),
@@ -609,6 +758,15 @@ def main():
             "first_violation_time":
                 first_violation,
 
+            "first_violation_type":
+                first_violation_type,
+
+            "loading_pass":
+                not overload.any(),
+
+            "voltage_pass":
+                not voltage_violation.any(),
+
             "overall_pass":
                 not violation.any()
 
@@ -616,7 +774,7 @@ def main():
 
 
         # ====================================================
-        # 11. NUMERICAL POWER AND ENERGY VALIDATION
+        # 13. NUMERICAL POWER AND ENERGY VALIDATION
         # ====================================================
 
         checks.append({
@@ -657,6 +815,9 @@ def main():
             "transformer_input_energy_kwh":
                 energy(t["input_real_power_w"]),
 
+            "transformer_output_energy_kwh":
+                energy(t["output_real_power_w"]),
+
             "service_energy_kwh":
                 energy(service),
 
@@ -668,6 +829,15 @@ def main():
 
             "total_boundary_energy_difference_kwh":
                 energy(diff),
+
+            "transformer_loss_energy_wh":
+                energy(txloss) * 1000,
+
+            "service_line_loss_energy_wh":
+                energy(lineloss) * 1000,
+
+            "total_boundary_energy_difference_wh":
+                energy(diff) * 1000,
 
             "energy_balance_residual_kwh":
                 (
@@ -685,34 +855,43 @@ def main():
         })
 
 
-        # ----------------------------------------------------
-        # Store data for comparison plots
-        # ----------------------------------------------------
+        # ====================================================
+        # 14. STORE DATA FOR COMPARISON FIGURES
+        # ====================================================
 
-        curves.append({
+        curves[case] = {
 
-            "household":
+            "household_kw":
                 household / 1000,
 
-            "transformer":
+            "waterheater_kw":
+                water / 1000,
+
+            "service_kw":
+                service / 1000,
+
+            "transformer_kw":
+                t["input_real_power_w"] / 1000,
+
+            "transformer_kva":
                 transformer,
 
-            "voltage":
+            "minimum_voltage":
                 minimum,
 
-            "error":
-                pd.concat(
-                    errors,
-                    axis=1
-                ).abs().max(axis=1)
+            "maximum_voltage":
+                maximum,
 
-        })
+            "power_difference_w":
+                diff
+
+        }
 
         print(f"  Completed: {case}")
 
 
     # ========================================================
-    # 12. CREATE OUTPUT DIRECTORIES
+    # 15. CREATE OUTPUT DIRECTORIES
     # ========================================================
 
     plots.mkdir(
@@ -724,22 +903,74 @@ def main():
 
 
     # ========================================================
-    # 13. SAVE COMPARISON CSV FILES
+    # 16. DIFFERENCES RELATIVE TO CONSTANT POWER
     # ========================================================
 
-    for name, data in [
+    baseline = summary.loc[
+        summary["case"] == "constant_power"
+    ].iloc[0]
 
-        ("zip_comparison", results),
+    energy_columns = [
+        "household_energy_kwh",
+        "waterheater_energy_kwh",
+        "service_energy_kwh",
+        "transformer_input_energy_kwh"
+    ]
 
-        ("house_comparison", houses),
+    for col in energy_columns:
 
-        ("power_energy_validation", checks),
+        new_col = col.replace(
+            "_kwh",
+            "_difference_wh"
+        )
 
-        ("zip_model_validation", zipchecks)
+        summary[new_col] = (
+            summary[col] - baseline[col]
+        ) * 1000
 
-    ]:
+    summary["peak_coincident_difference_va"] = (
+        summary["peak_coincident_service_kva"]
+        - baseline["peak_coincident_service_kva"]
+    ) * 1000
 
-        pd.DataFrame(data).to_csv(
+    summary["peak_transformer_difference_va"] = (
+        summary["peak_transformer_input_kva"]
+        - baseline["peak_transformer_input_kva"]
+    ) * 1000
+
+    summary["household_energy_difference_percent"] = (
+        (
+            summary["household_energy_kwh"]
+            - baseline["household_energy_kwh"]
+        )
+        / baseline["household_energy_kwh"]
+        * 100
+    )
+
+
+    # ========================================================
+    # 17. SAVE COMPARISON CSV FILES
+    # ========================================================
+
+    output_tables = {
+
+        "zip_comparison":
+            summary,
+
+        "house_comparison":
+            pd.DataFrame(houses),
+
+        "power_energy_validation":
+            pd.DataFrame(checks),
+
+        "zip_model_validation":
+            pd.DataFrame(zipchecks)
+
+    }
+
+    for name, data in output_tables.items():
+
+        data.to_csv(
             out / f"{name}.csv",
             index=False
         )
@@ -748,211 +979,301 @@ def main():
 
 
     # ========================================================
-    # 14. FIGURE SAVING FUNCTION
+    # 18. FIGURE 1 - DAILY DEMAND COMPARISON
     # ========================================================
 
-    def save(fig, name):
+    fig, axes = plt.subplots(
+        4,
+        1,
+        figsize=(12, 11),
+        sharex=True
+    )
 
-        fig.tight_layout()
+    fig.suptitle(
+        f"Daily Demand Comparison - {rating}",
+        fontsize=15
+    )
 
-        fig.savefig(
-            plots / f"{name}.png",
-            dpi=300,
-            bbox_inches="tight"
+    demand_plots = [
+
+        (
+            "household_kw",
+            "Combined Household Demand",
+            "Power (kW)"
+        ),
+
+        (
+            "waterheater_kw",
+            "Combined Water Heater Demand",
+            "Power (kW)"
+        ),
+
+        (
+            "service_kw",
+            "Combined Residential Service Demand",
+            "Power (kW)"
+        ),
+
+        (
+            "transformer_kva",
+            "Transformer Input Apparent Power",
+            "Power (kVA)"
         )
 
-        print(f"Saved: {name}.png")
+    ]
 
-        if not args.show:
-            plt.close(fig)
+    for ax, (key, title, ylabel) in zip(
+        axes,
+        demand_plots
+    ):
+
+        for case in CASES:
+
+            ax.plot(
+                EXPECTED,
+                curves[case][key],
+                label=LABELS[case],
+                linestyle=LINESTYLES[case],
+                linewidth=1.2
+            )
+
+        ax.set_title(title)
+
+        ax.set_ylabel(ylabel)
+
+        ax.set_ylim(bottom=0)
+
+        format_time_axis(ax)
+
+    axes[0].legend(
+        loc="upper left",
+        ncol=2
+    )
+
+    axes[-1].set_xlabel(
+        "Local Time (PDT)"
+    )
+
+    save_figure(
+        fig,
+        plots,
+        "daily_demand_comparison",
+        args.show
+    )
 
 
     # ========================================================
-    # 15. TIME-SERIES COMPARISON PLOTS
+    # 19. FIGURE 2 - SOURCE-TO-SERVICE POWER COMPARISON
     # ========================================================
 
-    time_series_plots = [
+    fig, axes = plt.subplots(
+        2,
+        1,
+        figsize=(12, 7),
+        sharex=True
+    )
+
+    fig.suptitle(
+        f"Source-to-Service Power Comparison - {rating}",
+        fontsize=15
+    )
+
+
+    # --------------------------------------------------------
+    # Upper plot: Constant power baseline
+    # --------------------------------------------------------
+
+    axes[0].plot(
+        EXPECTED,
+        curves["constant_power"]["transformer_kw"],
+        label="Transformer Input",
+        linewidth=1.5
+    )
+
+    axes[0].plot(
+        EXPECTED,
+        curves["constant_power"]["service_kw"],
+        label="Combined Residential Services",
+        linestyle="--",
+        linewidth=1.2
+    )
+
+    axes[0].set_title(
+        "Transformer Input and Combined Service Real Power "
+        "(Constant Power Case)"
+    )
+
+    axes[0].set_ylabel(
+        "Real Power (kW)"
+    )
+
+    axes[0].set_ylim(bottom=0)
+
+    axes[0].legend()
+
+    format_time_axis(axes[0])
+
+
+    # --------------------------------------------------------
+    # Lower plot: Power difference for all ZIP cases
+    # --------------------------------------------------------
+
+    for case in CASES:
+
+        axes[1].plot(
+            EXPECTED,
+            curves[case]["power_difference_w"],
+            label=LABELS[case],
+            linestyle=LINESTYLES[case],
+            linewidth=1.2
+        )
+
+    axes[1].set_title(
+        "Transformer Input Minus Combined Service Power"
+    )
+
+    axes[1].set_ylabel(
+        "Power Difference (W)"
+    )
+
+    axes[1].set_xlabel(
+        "Local Time (PDT)"
+    )
+
+    axes[1].axhline(
+        0,
+        linestyle="--",
+        linewidth=0.8,
+        color="black"
+    )
+
+    axes[1].legend(
+        ncol=2
+    )
+
+    format_time_axis(axes[1])
+
+    save_figure(
+        fig,
+        plots,
+        "source_service_comparison",
+        args.show
+    )
+
+
+    # ========================================================
+    # 20. FIGURE 3 - SERVICE VOLTAGE COMPARISON
+    # ========================================================
+
+    fig, axes = plt.subplots(
+        2,
+        1,
+        figsize=(12, 7),
+        sharex=True
+    )
+
+    fig.suptitle(
+        f"Residential Service Voltage Comparison - {rating}",
+        fontsize=15
+    )
+
+    voltage_plots = [
 
         (
-            "household",
-            "zip_household_comparison",
-            "Household Demand (kW)",
-            "Combined Household Demand "
-            "(Excluding Water Heaters)"
-        ),
-
-        (
-            "transformer",
-            "zip_transformer_comparison",
-            "Transformer Input (kVA)",
-            "Transformer Apparent Power"
-        ),
-
-        (
-            "voltage",
-            "zip_voltage_comparison",
-            "Minimum Service Voltage (p.u.)",
+            "minimum_voltage",
             "Minimum Residential Service Voltage"
         ),
 
         (
-            "error",
-            "zip_model_validation",
-            "Maximum Absolute Error (W)",
-            "ZIP Model Validation"
+            "maximum_voltage",
+            "Maximum Residential Service Voltage"
         )
 
     ]
 
-    for key, name, ylabel, title in time_series_plots:
+    for ax, (key, title) in zip(
+        axes,
+        voltage_plots
+    ):
 
-        fig, ax = plt.subplots(
-            figsize=(11, 5)
-        )
-
-        for label, curve in zip(LABELS, curves):
+        for case in CASES:
 
             ax.plot(
                 EXPECTED,
-                curve[key],
-                label=label,
-                linewidth=1
+                curves[case][key],
+                label=LABELS[case],
+                linestyle=LINESTYLES[case],
+                linewidth=1.2
             )
 
-        ax.set_title(
-            f"{title} - {rating}"
+        ax.set_title(title)
+
+        ax.set_ylabel(
+            "Voltage (p.u.)"
         )
 
-        ax.set_xlabel(
-            "Local Time (PDT)"
-        )
-
-        ax.set_ylabel(ylabel)
-
-        ax.xaxis.set_major_formatter(
-            mdates.DateFormatter("%H:%M")
-        )
-
-        ax.grid(
-            alpha=0.25
-        )
-
-        ax.legend()
-
-        if key == "voltage":
-
-            ax.ticklabel_format(
-                axis="y",
-                style="plain",
-                useOffset=False
-            )
-
-        save(fig, name)
-
-
-    # ========================================================
-    # 16. ENERGY AND PEAK DEMAND COMPARISON PLOTS
-    # ========================================================
-
-    bar_plots = [
-
-        (
-            "zip_energy_comparison",
-
-            [
-                "household_energy_kwh",
-                "waterheater_energy_kwh",
-                "service_energy_kwh",
-                "transformer_input_energy_kwh"
-            ],
-
-            [
-                "Household",
-                "Water Heater",
-                "Total Service",
-                "Transformer Input"
-            ],
-
-            "Energy (kWh)",
-
-            "Daily Energy Comparison"
-        ),
-
-        (
-            "zip_peak_demand_comparison",
-
-            [
-                "peak_coincident_service_kva",
-                "peak_transformer_input_kva"
-            ],
-
-            [
-                "Coincident Service",
-                "Transformer Input"
-            ],
-
-            "Apparent Power (kVA)",
-
-            "Peak Apparent Demand"
-        )
-
-    ]
-
-    for name, cols, labels, ylabel, title in bar_plots:
-
-        fig, ax = plt.subplots(
-            figsize=(10, 5)
-        )
-
-        x = np.arange(len(CASES))
-
-        width = 0.8 / len(cols)
-
-        for j, (col, label) in enumerate(
-            zip(cols, labels)
-        ):
-
-            position = (
-                x
-                + (j - (len(cols) - 1) / 2)
-                * width
-            )
-
-            ax.bar(
-                position,
-                summary[col],
-                width,
-                label=label
-            )
-
-        ax.set_xticks(x)
-
-        ax.set_xticklabels(LABELS)
-
-        ax.set_ylabel(ylabel)
-
-        ax.set_title(
-            f"{title} - {rating}"
-        )
-
-        ax.legend()
-
-        ax.grid(
+        ax.ticklabel_format(
             axis="y",
-            alpha=0.25
+            style="plain",
+            useOffset=False
         )
 
-        save(fig, name)
+        format_time_axis(ax)
+
+
+        # Show voltage limits if a violation occurs.
+        # Otherwise, retain the detailed voltage scale.
+
+        lowest = min(
+            curves[case][key].min()
+            for case in CASES
+        )
+
+        highest = max(
+            curves[case][key].max()
+            for case in CASES
+        )
+
+        if lowest < MIN_VOLTAGE:
+
+            ax.axhline(
+                MIN_VOLTAGE,
+                color="red",
+                linestyle="--",
+                label="Lower Voltage Limit"
+            )
+
+        if highest > MAX_VOLTAGE:
+
+            ax.axhline(
+                MAX_VOLTAGE,
+                color="red",
+                linestyle="--",
+                label="Upper Voltage Limit"
+            )
+
+        ax.legend(
+            ncol=2
+        )
+
+    axes[-1].set_xlabel(
+        "Local Time (PDT)"
+    )
+
+    save_figure(
+        fig,
+        plots,
+        "zip_voltage_comparison",
+        args.show
+    )
 
 
     # ========================================================
-    # 17. PRINT FINAL RESULTS
+    # 21. PRINT ZIP COMPARISON RESULTS
     # ========================================================
 
     print("\n" + "=" * 65)
-
-    print("ZIP COMPARISON RESULTS")
-
+    print("ZIP CASE COMPARISON")
     print("=" * 65)
 
     display_columns = [
@@ -963,7 +1284,11 @@ def main():
 
         "peak_transformer_input_kva",
 
+        "peak_transformer_loading_percent",
+
         "minimum_service_voltage_pu",
+
+        "maximum_service_voltage_pu",
 
         "service_energy_kwh",
 
@@ -973,14 +1298,149 @@ def main():
 
     print(
         summary[display_columns].to_string(
+            index=False,
+            float_format=lambda x: f"{x:.6f}"
+        )
+    )
+
+
+    # ========================================================
+    # 22. PRINT DIFFERENCES RELATIVE TO CONSTANT POWER
+    # ========================================================
+
+    print("\n" + "=" * 65)
+    print("DIFFERENCES RELATIVE TO CONSTANT POWER")
+    print("=" * 65)
+
+    difference_columns = [
+
+        "case",
+
+        "household_energy_difference_wh",
+
+        "service_energy_difference_wh",
+
+        "peak_coincident_difference_va",
+
+        "peak_transformer_difference_va"
+
+    ]
+
+    print(
+        summary[difference_columns].to_string(
+            index=False,
+            float_format=lambda x: f"{x:.6f}"
+        )
+    )
+
+
+    # ========================================================
+    # 23. PRINT DIVERSITY RESULTS
+    # ========================================================
+
+    print("\n" + "=" * 65)
+    print("INDIVIDUAL AND COINCIDENT PEAK DEMAND")
+    print("=" * 65)
+
+    diversity_columns = [
+
+        "case",
+
+        "sum_individual_peaks_kw",
+
+        "peak_coincident_service_kw",
+
+        "diversity_factor",
+
+        "peak_reduction_percent"
+
+    ]
+
+    print(
+        summary[diversity_columns].to_string(
+            index=False,
+            float_format=lambda x: f"{x:.6f}"
+        )
+    )
+
+
+    # ========================================================
+    # 24. PRINT POWER AND ENERGY CHECKS
+    # ========================================================
+
+    print("\n" + "=" * 65)
+    print("POWER AND ENERGY VALIDATION")
+    print("=" * 65)
+
+    validation = pd.DataFrame(checks)
+
+    validation_columns = [
+
+        "case",
+
+        "transformer_loss_energy_wh",
+
+        "service_line_loss_energy_wh",
+
+        "total_boundary_energy_difference_wh",
+
+        "energy_balance_residual_kwh"
+
+    ]
+
+    print(
+        validation[validation_columns].to_string(
+            index=False,
+            float_format=lambda x: f"{x:.6g}"
+        )
+    )
+
+
+    # ========================================================
+    # 25. PRINT TRANSFORMER VERIFICATION
+    # ========================================================
+
+    print("\n" + "=" * 65)
+    print("TRANSFORMER OPERATING LIMITS")
+    print("=" * 65)
+
+    verification_columns = [
+
+        "case",
+
+        "overload_duration_minutes",
+
+        "voltage_violation_minutes",
+
+        "first_violation_time",
+
+        "first_violation_type",
+
+        "overall_pass"
+
+    ]
+
+    print(
+        summary[verification_columns].to_string(
             index=False
         )
     )
 
+    all_cases_pass = bool(
+        summary["overall_pass"].all()
+    )
+
+    print(
+        f"\nAll four ZIP cases pass: {all_cases_pass}"
+    )
+
+
+    # ========================================================
+    # 26. FINAL OUTPUT SUMMARY
+    # ========================================================
+
     print("\n" + "=" * 65)
-
     print("ANALYSIS COMPLETE")
-
     print("=" * 65)
 
     print(f"Transformer rating: {rating}")
@@ -989,16 +1449,13 @@ def main():
 
     print("Comparison CSV files generated: 4")
 
-    print("Comparison plots generated: 6")
+    print("Comparison figures generated: 3")
 
     print(f"\nOutput directory:\n{out}")
 
     print(
-        "\nValidation residuals are reported numerically."
-    )
-
-    print(
-        "Review the residuals before drawing conclusions."
+        "\nNumerical validation residuals are retained "
+        "in the comparison CSV files."
     )
 
     if args.show:
@@ -1006,7 +1463,7 @@ def main():
 
 
 # ============================================================
-# 18. EXECUTE SCRIPT
+# 27. EXECUTE SCRIPT
 # ============================================================
 
 if __name__ == "__main__":
