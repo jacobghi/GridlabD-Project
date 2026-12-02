@@ -43,7 +43,7 @@
 	<strictnames>TRUE</strictnames>
 	<website>http://www.gridlabd.org/</website>
 	<urlbase>http://www.gridlabd.org/</urlbase>
-	<randomseed>188109312</randomseed>
+	<randomseed>1627071168</randomseed>
 	<include>""</include>
 	<trace>""</trace>
 	<gdb_window>FALSE</gdb_window>
@@ -102,12 +102,12 @@
 	<sanitize_prefix>GLD_</sanitize_prefix>
 	<sanitize_index>.txt</sanitize_index>
 	<sanitize_offset>""</sanitize_offset>
-	<simulation_mode>INIT</simulation_mode>
+	<simulation_mode>EVENT</simulation_mode>
 	<deltamode_timestep>+1e+07 ns</deltamode_timestep>
 	<deltamode_maximumtime>+3.6e+12 ns</deltamode_maximumtime>
 	<deltaclock>0</deltaclock>
-	<delta_current_clock>+0</delta_current_clock>
-	<deltamode_updateorder>""</deltamode_updateorder>
+	<delta_current_clock>+1.75671e+09</delta_current_clock>
+	<deltamode_updateorder>tape,residential,powerflow,generators</deltamode_updateorder>
 	<deltamode_iteration_limit>10</deltamode_iteration_limit>
 	<deltamode_forced_extra_timesteps>0</deltamode_forced_extra_timesteps>
 	<deltamode_forced_always>FALSE</deltamode_forced_always>
@@ -118,10 +118,12 @@
 	<wget_options>"maxsize:100MB;update:newer"</wget_options>
 	<svnroot>http://gridlab-d.svn.sourceforge.net/svnroot/gridlab-d</svnroot>
 	<allow_reinclude>FALSE</allow_reinclude>
-	<ZIP_Z>0.0</ZIP_Z>
-	<ZIP_I>0.0</ZIP_I>
-	<ZIP_P>1.0</ZIP_P>
+	<ZIP_Z>0.4</ZIP_Z>
+	<ZIP_I>0.3</ZIP_I>
+	<ZIP_P>0.3</ZIP_P>
 	<LOAD_PF>0.95</LOAD_PF>
+	<CASE_NAME>mixed_zip</CASE_NAME>
+	<OUTPUT_DIR>Outputs/mixed_zip_zip/400kVA</OUTPUT_DIR>
 	<SERVICE_VOLTAGE>120</SERVICE_VOLTAGE>
 	<SERVICE_LENGTH>0</SERVICE_LENGTH>
 	<TRANSFORMER_KVA>400</TRANSFORMER_KVA>
@@ -140,6 +142,442 @@
 	<RECORD_INTERVAL>60</RECORD_INTERVAL>
 	<timezone>PST8PDT</timezone>
 	<sync-order>
+		<pass>
+			<name>pretopdown</name>
+			<rank>
+				<ordinal>8</ordinal>
+				<object>
+					<name>Node1</name>
+					<id>6</id>
+				</object>
+			</rank>
+			<rank>
+				<ordinal>5</ordinal>
+				<object>
+					<name>Node3</name>
+					<id>9</id>
+				</object>
+				<object>
+					<name>secondary_node</name>
+					<id>17</id>
+				</object>
+				<object>
+					<name>mr_meter2</name>
+					<id>26</id>
+				</object>
+				<object>
+					<name>mr_meter1</name>
+					<id>19</id>
+				</object>
+				<object>
+					<name>Node2</name>
+					<id>7</id>
+				</object>
+				<object>
+					<name>Node4</name>
+					<id>10</id>
+				</object>
+				<object>
+					<name>mr_meter3</name>
+					<id>33</id>
+				</object>
+				<object>
+					<name>substation_meter</name>
+					<id>14</id>
+				</object>
+			</rank>
+			<rank>
+				<ordinal>4</ordinal>
+				<object>
+					<name>house2_load</name>
+					<id>28</id>
+				</object>
+				<object>
+					<name>house1_load</name>
+					<id>21</id>
+				</object>
+				<object>
+					<name>house3_load</name>
+					<id>35</id>
+				</object>
+			</rank>
+			<rank>
+				<ordinal>2</ordinal>
+				<object>
+					<name>house1</name>
+					<id>23</id>
+				</object>
+				<object>
+					<name>branch</name>
+					<id>11</id>
+				</object>
+				<object>
+					<name>substation_transformer</name>
+					<id>15</id>
+				</object>
+				<object>
+					<name>house2</name>
+					<id>30</id>
+				</object>
+				<object>
+					<name>branch1</name>
+					<id>12</id>
+				</object>
+				<object>
+					<name>house2_service</name>
+					<id>27</id>
+				</object>
+				<object>
+					<name>house3</name>
+					<id>37</id>
+				</object>
+				<object>
+					<name>house3_service</name>
+					<id>34</id>
+				</object>
+				<object>
+					<name>Link12</name>
+					<id>8</id>
+				</object>
+				<object>
+					<name>house1_service</name>
+					<id>20</id>
+				</object>
+			</rank>
+			<rank>
+				<ordinal>1</ordinal>
+				<object>
+					<name>waterheater3</name>
+					<id>38</id>
+				</object>
+				<object>
+					<name>split_boi</name>
+					<id>18</id>
+				</object>
+				<object>
+					<name>waterheater1</name>
+					<id>24</id>
+				</object>
+				<object>
+					<name>waterheater2</name>
+					<id>31</id>
+				</object>
+			</rank>
+			<rank>
+				<ordinal>0</ordinal>
+				<object>
+					<name>(player:39)</name>
+					<id>39</id>
+				</object>
+				<object>
+					<name>(player:22)</name>
+					<id>22</id>
+				</object>
+				<object>
+					<name>(player:36)</name>
+					<id>36</id>
+				</object>
+				<object>
+					<name>(player:29)</name>
+					<id>29</id>
+				</object>
+				<object>
+					<name>(player:32)</name>
+					<id>32</id>
+				</object>
+				<object>
+					<name>(player:25)</name>
+					<id>25</id>
+				</object>
+			</rank>
+		</pass>
+		<pass>
+			<name>bottomup</name>
+			<rank>
+				<ordinal>1</ordinal>
+				<object>
+					<name>waterheater2</name>
+					<id>31</id>
+				</object>
+				<object>
+					<name>waterheater1</name>
+					<id>24</id>
+				</object>
+				<object>
+					<name>split_boi</name>
+					<id>18</id>
+				</object>
+				<object>
+					<name>waterheater3</name>
+					<id>38</id>
+				</object>
+			</rank>
+			<rank>
+				<ordinal>2</ordinal>
+				<object>
+					<name>branch1</name>
+					<id>12</id>
+				</object>
+				<object>
+					<name>house2_service</name>
+					<id>27</id>
+				</object>
+				<object>
+					<name>branch</name>
+					<id>11</id>
+				</object>
+				<object>
+					<name>Link12</name>
+					<id>8</id>
+				</object>
+				<object>
+					<name>house1_service</name>
+					<id>20</id>
+				</object>
+				<object>
+					<name>house1</name>
+					<id>23</id>
+				</object>
+				<object>
+					<name>house2</name>
+					<id>30</id>
+				</object>
+				<object>
+					<name>house3</name>
+					<id>37</id>
+				</object>
+				<object>
+					<name>substation_transformer</name>
+					<id>15</id>
+				</object>
+				<object>
+					<name>house3_service</name>
+					<id>34</id>
+				</object>
+			</rank>
+			<rank>
+				<ordinal>4</ordinal>
+				<object>
+					<name>house2_load</name>
+					<id>28</id>
+				</object>
+				<object>
+					<name>house1_load</name>
+					<id>21</id>
+				</object>
+				<object>
+					<name>house3_load</name>
+					<id>35</id>
+				</object>
+			</rank>
+			<rank>
+				<ordinal>5</ordinal>
+				<object>
+					<name>mr_meter1</name>
+					<id>19</id>
+				</object>
+				<object>
+					<name>secondary_node</name>
+					<id>17</id>
+				</object>
+				<object>
+					<name>substation_meter</name>
+					<id>14</id>
+				</object>
+				<object>
+					<name>mr_meter3</name>
+					<id>33</id>
+				</object>
+				<object>
+					<name>mr_meter2</name>
+					<id>26</id>
+				</object>
+				<object>
+					<name>Node4</name>
+					<id>10</id>
+				</object>
+				<object>
+					<name>Node2</name>
+					<id>7</id>
+				</object>
+				<object>
+					<name>Node3</name>
+					<id>9</id>
+				</object>
+			</rank>
+			<rank>
+				<ordinal>8</ordinal>
+				<object>
+					<name>Node1</name>
+					<id>6</id>
+				</object>
+			</rank>
+		</pass>
+		<pass>
+			<name>posttopdown</name>
+			<rank>
+				<ordinal>8</ordinal>
+				<object>
+					<name>Node1</name>
+					<id>6</id>
+				</object>
+			</rank>
+			<rank>
+				<ordinal>5</ordinal>
+				<object>
+					<name>mr_meter3</name>
+					<id>33</id>
+				</object>
+				<object>
+					<name>secondary_node</name>
+					<id>17</id>
+				</object>
+				<object>
+					<name>Node4</name>
+					<id>10</id>
+				</object>
+				<object>
+					<name>mr_meter1</name>
+					<id>19</id>
+				</object>
+				<object>
+					<name>substation_meter</name>
+					<id>14</id>
+				</object>
+				<object>
+					<name>mr_meter2</name>
+					<id>26</id>
+				</object>
+				<object>
+					<name>Node2</name>
+					<id>7</id>
+				</object>
+				<object>
+					<name>Node3</name>
+					<id>9</id>
+				</object>
+			</rank>
+			<rank>
+				<ordinal>4</ordinal>
+				<object>
+					<name>house2_load</name>
+					<id>28</id>
+				</object>
+				<object>
+					<name>house3_load</name>
+					<id>35</id>
+				</object>
+				<object>
+					<name>house1_load</name>
+					<id>21</id>
+				</object>
+			</rank>
+			<rank>
+				<ordinal>2</ordinal>
+				<object>
+					<name>branch</name>
+					<id>11</id>
+				</object>
+				<object>
+					<name>house2</name>
+					<id>30</id>
+				</object>
+				<object>
+					<name>house2_service</name>
+					<id>27</id>
+				</object>
+				<object>
+					<name>house3_service</name>
+					<id>34</id>
+				</object>
+				<object>
+					<name>branch1</name>
+					<id>12</id>
+				</object>
+				<object>
+					<name>house1_service</name>
+					<id>20</id>
+				</object>
+				<object>
+					<name>Link12</name>
+					<id>8</id>
+				</object>
+				<object>
+					<name>house1</name>
+					<id>23</id>
+				</object>
+				<object>
+					<name>substation_transformer</name>
+					<id>15</id>
+				</object>
+				<object>
+					<name>house3</name>
+					<id>37</id>
+				</object>
+			</rank>
+			<rank>
+				<ordinal>1</ordinal>
+				<object>
+					<name>waterheater3</name>
+					<id>38</id>
+				</object>
+				<object>
+					<name>waterheater2</name>
+					<id>31</id>
+				</object>
+				<object>
+					<name>split_boi</name>
+					<id>18</id>
+				</object>
+				<object>
+					<name>waterheater1</name>
+					<id>24</id>
+				</object>
+			</rank>
+			<rank>
+				<ordinal>0</ordinal>
+				<object>
+					<name>(recorder:44)</name>
+					<id>44</id>
+				</object>
+				<object>
+					<name>(recorder:41)</name>
+					<id>41</id>
+				</object>
+				<object>
+					<name>(recorder:47)</name>
+					<id>47</id>
+				</object>
+				<object>
+					<name>(recorder:48)</name>
+					<id>48</id>
+				</object>
+				<object>
+					<name>(recorder:46)</name>
+					<id>46</id>
+				</object>
+				<object>
+					<name>(recorder:45)</name>
+					<id>45</id>
+				</object>
+				<object>
+					<name>(recorder:42)</name>
+					<id>42</id>
+				</object>
+				<object>
+					<name>(recorder:49)</name>
+					<id>49</id>
+				</object>
+				<object>
+					<name>(recorder:40)</name>
+					<id>40</id>
+				</object>
+				<object>
+					<name>(recorder:43)</name>
+					<id>43</id>
+				</object>
+			</rank>
+		</pass>
 	</sync-order>
 	<tape>
 		<version.major>5</version.major>
@@ -150,6 +588,7 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>house1_load</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>player:22</name>
 				<property>base_power_12</property>
 				<file>Inputs/players/house1_power.csv</file>
@@ -163,6 +602,7 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>waterheater1</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>player:25</name>
 				<property>water_demand</property>
 				<file>Inputs/players/house1_water.csv</file>
@@ -176,6 +616,7 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>house2_load</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>player:29</name>
 				<property>base_power_12</property>
 				<file>Inputs/players/house2_power.csv</file>
@@ -189,6 +630,7 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>waterheater2</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>player:32</name>
 				<property>water_demand</property>
 				<file>Inputs/players/house2_water.csv</file>
@@ -202,6 +644,7 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>house3_load</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>player:36</name>
 				<property>base_power_12</property>
 				<file>Inputs/players/house3_power.csv</file>
@@ -215,6 +658,7 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>waterheater3</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>player:39</name>
 				<property>water_demand</property>
 				<file>Inputs/players/house3_water.csv</file>
@@ -232,10 +676,11 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>house1_load</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>recorder:40</name>
 				<property>base_power_12,power_12</property>
 				<trigger>""</trigger>
-				<file>Outputs/house1_load.csv</file>
+				<file>Outputs/mixed_zip_zip/400kVA/house1_load.csv</file>
 				<filetype>txt</filetype>
 				<mode>file</mode>
 				<multifile>""</multifile>
@@ -255,10 +700,11 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>mr_meter1</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>recorder:41</name>
 				<property>voltage_1,voltage_2,voltage_12,measured_current_1,measured_current_2,measured_real_power,measured_reactive_power</property>
 				<trigger>""</trigger>
-				<file>Outputs/house1_meter.csv</file>
+				<file>Outputs/mixed_zip_zip/400kVA/house1_meter.csv</file>
 				<filetype>txt</filetype>
 				<mode>file</mode>
 				<multifile>""</multifile>
@@ -278,10 +724,11 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>waterheater1</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>recorder:42</name>
 				<property>water_demand,temperature,actual_load</property>
 				<trigger>""</trigger>
-				<file>Outputs/house1_waterheater.csv</file>
+				<file>Outputs/mixed_zip_zip/400kVA/house1_waterheater.csv</file>
 				<filetype>txt</filetype>
 				<mode>file</mode>
 				<multifile>""</multifile>
@@ -301,10 +748,11 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>house2_load</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>recorder:43</name>
 				<property>base_power_12,power_12</property>
 				<trigger>""</trigger>
-				<file>Outputs/house2_load.csv</file>
+				<file>Outputs/mixed_zip_zip/400kVA/house2_load.csv</file>
 				<filetype>txt</filetype>
 				<mode>file</mode>
 				<multifile>""</multifile>
@@ -324,10 +772,11 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>mr_meter2</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>recorder:44</name>
 				<property>voltage_1,voltage_2,voltage_12,measured_current_1,measured_current_2,measured_real_power,measured_reactive_power</property>
 				<trigger>""</trigger>
-				<file>Outputs/house2_meter.csv</file>
+				<file>Outputs/mixed_zip_zip/400kVA/house2_meter.csv</file>
 				<filetype>txt</filetype>
 				<mode>file</mode>
 				<multifile>""</multifile>
@@ -347,10 +796,11 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>waterheater2</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>recorder:45</name>
 				<property>water_demand,temperature,actual_load</property>
 				<trigger>""</trigger>
-				<file>Outputs/house2_waterheater.csv</file>
+				<file>Outputs/mixed_zip_zip/400kVA/house2_waterheater.csv</file>
 				<filetype>txt</filetype>
 				<mode>file</mode>
 				<multifile>""</multifile>
@@ -370,10 +820,11 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>house3_load</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>recorder:46</name>
 				<property>base_power_12,power_12</property>
 				<trigger>""</trigger>
-				<file>Outputs/house3_load.csv</file>
+				<file>Outputs/mixed_zip_zip/400kVA/house3_load.csv</file>
 				<filetype>txt</filetype>
 				<mode>file</mode>
 				<multifile>""</multifile>
@@ -393,10 +844,11 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>mr_meter3</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>recorder:47</name>
 				<property>voltage_1,voltage_2,voltage_12,measured_current_1,measured_current_2,measured_real_power,measured_reactive_power</property>
 				<trigger>""</trigger>
-				<file>Outputs/house3_meter.csv</file>
+				<file>Outputs/mixed_zip_zip/400kVA/house3_meter.csv</file>
 				<filetype>txt</filetype>
 				<mode>file</mode>
 				<multifile>""</multifile>
@@ -416,10 +868,11 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>waterheater3</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>recorder:48</name>
 				<property>water_demand,temperature,actual_load</property>
 				<trigger>""</trigger>
-				<file>Outputs/house3_waterheater.csv</file>
+				<file>Outputs/mixed_zip_zip/400kVA/house3_waterheater.csv</file>
 				<filetype>txt</filetype>
 				<mode>file</mode>
 				<multifile>""</multifile>
@@ -439,10 +892,11 @@
 				<rank>0</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>split_boi</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>recorder:49</name>
-				<property>power_in,power_out,current_in_C,current_out_C</property>
+				<property>power_in,power_out,current_in_C,current_out_A,current_out_B</property>
 				<trigger>""</trigger>
-				<file>Outputs/distribution_transformer.csv</file>
+				<file>Outputs/mixed_zip_zip/400kVA/distribution_transformer.csv</file>
 				<filetype>txt</filetype>
 				<mode>file</mode>
 				<multifile>""</multifile>
@@ -480,19 +934,19 @@
 			<inherits_from>powerflow_object</inherits_from>
 			<node>
 				<id>6</id>
-				<rank>0</rank>
+				<rank>8</rank>
 				<out_svc>NEVER</out_svc>
 				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>Node1</name>
 				<bustype>SWING</bustype>
 				<busflags>HASSOURCE</busflags>
-				<maximum_voltage_error>+0 V</maximum_voltage_error>
+				<maximum_voltage_error>+0.00719956 V</maximum_voltage_error>
 				<voltage_A>+7199.56+0d V</voltage_A>
 				<voltage_B>+7199.56-120d V</voltage_B>
 				<voltage_C>+7199.56+120d V</voltage_C>
-				<voltage_AB>+0+0d V</voltage_AB>
-				<voltage_BC>+0+0d V</voltage_BC>
-				<voltage_CA>+0+0d V</voltage_CA>
+				<voltage_AB>+12470+30d V</voltage_AB>
+				<voltage_BC>+12470-90d V</voltage_BC>
+				<voltage_CA>+12470+150d V</voltage_CA>
 				<current_A>+0+0i A</current_A>
 				<current_B>+0+0i A</current_B>
 				<current_C>+0+0i A</current_C>
@@ -509,9 +963,9 @@
 				<deltamode_generator_current_B>+0+0j A</deltamode_generator_current_B>
 				<deltamode_generator_current_C>+0+0j A</deltamode_generator_current_C>
 				<deltamode_PGenTotal>+0+0j</deltamode_PGenTotal>
-				<current_inj_A>+0+0i A</current_inj_A>
-				<current_inj_B>+0+0i A</current_inj_B>
-				<current_inj_C>+0+0i A</current_inj_C>
+				<current_inj_A>-2.03008e-13+1.65512e-12j A</current_inj_A>
+				<current_inj_B>-3.22467e-12+8.782e-13j A</current_inj_B>
+				<current_inj_C>-0.0328525+0.157396j A</current_inj_C>
 				<current_AB>+0+0j A</current_AB>
 				<current_BC>+0+0j A</current_BC>
 				<current_CA>+0+0j A</current_CA>
@@ -555,7 +1009,7 @@
 				<service_status>IN_SERVICE</service_status>
 				<service_status_double>-1</service_status_double>
 				<previous_uptime>-1 min</previous_uptime>
-				<current_uptime>-1 min</current_uptime>
+				<current_uptime>+0 min</current_uptime>
 				<Norton_dynamic>FALSE</Norton_dynamic>
 				<Norton_dynamic_child>FALSE</Norton_dynamic_child>
 				<generator_dynamic>FALSE</generator_dynamic>
@@ -570,7 +1024,7 @@
 				<GFA_volt_disconnect_time>+0.2 s</GFA_volt_disconnect_time>
 				<GFA_status>TRUE</GFA_status>
 				<GFA_trip_method>NONE</GFA_trip_method>
-				<behaving_as_swing>FALSE</behaving_as_swing>
+				<behaving_as_swing>TRUE</behaving_as_swing>
 				<phases>ABC</phases>
 				<nominal_voltage>+7199.56 V</nominal_voltage>
 				<inrush_integration_method>TRAPEZOIDAL</inrush_integration_method>
@@ -584,12 +1038,12 @@
 				<bustype>PQ</bustype>
 				<busflags>HASSOURCE</busflags>
 				<maximum_voltage_error>+0.00719956 V</maximum_voltage_error>
-				<voltage_A>+7199.56+0d V</voltage_A>
-				<voltage_B>+7199.56-120d V</voltage_B>
-				<voltage_C>+7199.56+120d V</voltage_C>
-				<voltage_AB>+0+0d V</voltage_AB>
-				<voltage_BC>+0+0d V</voltage_BC>
-				<voltage_CA>+0+0d V</voltage_CA>
+				<voltage_A>+7199.6+2.67408e-05d V</voltage_A>
+				<voltage_B>+7199.53-120d V</voltage_B>
+				<voltage_C>+7199.51+119.999d V</voltage_C>
+				<voltage_AB>+12470+30d V</voltage_AB>
+				<voltage_BC>+12470-90.0002d V</voltage_BC>
+				<voltage_CA>+12470+150d V</voltage_CA>
 				<current_A>+0+0i A</current_A>
 				<current_B>+0+0i A</current_B>
 				<current_C>+0+0i A</current_C>
@@ -606,9 +1060,9 @@
 				<deltamode_generator_current_B>+0+0j A</deltamode_generator_current_B>
 				<deltamode_generator_current_C>+0+0j A</deltamode_generator_current_C>
 				<deltamode_PGenTotal>+0+0j</deltamode_PGenTotal>
-				<current_inj_A>+0+0i A</current_inj_A>
-				<current_inj_B>+0+0i A</current_inj_B>
-				<current_inj_C>+0+0i A</current_inj_C>
+				<current_inj_A>-6.14964e-14-1.02494e-14j A</current_inj_A>
+				<current_inj_B>+6.63919e-13-4.74228e-13j A</current_inj_B>
+				<current_inj_C>-0.0328525+0.157396j A</current_inj_C>
 				<current_AB>+0+0j A</current_AB>
 				<current_BC>+0+0j A</current_BC>
 				<current_CA>+0+0j A</current_CA>
@@ -652,7 +1106,7 @@
 				<service_status>IN_SERVICE</service_status>
 				<service_status_double>-1</service_status_double>
 				<previous_uptime>-1 min</previous_uptime>
-				<current_uptime>-1 min</current_uptime>
+				<current_uptime>+0 min</current_uptime>
 				<Norton_dynamic>FALSE</Norton_dynamic>
 				<Norton_dynamic_child>FALSE</Norton_dynamic_child>
 				<generator_dynamic>FALSE</generator_dynamic>
@@ -681,12 +1135,12 @@
 				<bustype>PQ</bustype>
 				<busflags>HASSOURCE</busflags>
 				<maximum_voltage_error>+0.00240178 V</maximum_voltage_error>
-				<voltage_A>+2401.78+0d V</voltage_A>
-				<voltage_B>+2401.78-120d V</voltage_B>
-				<voltage_C>+2401.78+120d V</voltage_C>
-				<voltage_AB>+0+0d V</voltage_AB>
-				<voltage_BC>+0+0d V</voltage_BC>
-				<voltage_CA>+0+0d V</voltage_CA>
+				<voltage_A>+2401.93+0.000267008d V</voltage_A>
+				<voltage_B>+2401.69-119.997d V</voltage_B>
+				<voltage_C>+2401.57+119.992d V</voltage_C>
+				<voltage_AB>+4159.99+30d V</voltage_AB>
+				<voltage_BC>+4159.97-90.0031d V</voltage_BC>
+				<voltage_CA>+4159.78+149.999d V</voltage_CA>
 				<current_A>+0+0i A</current_A>
 				<current_B>+0+0i A</current_B>
 				<current_C>+0+0i A</current_C>
@@ -703,9 +1157,9 @@
 				<deltamode_generator_current_B>+0+0j A</deltamode_generator_current_B>
 				<deltamode_generator_current_C>+0+0j A</deltamode_generator_current_C>
 				<deltamode_PGenTotal>+0+0j</deltamode_PGenTotal>
-				<current_inj_A>+0+0i A</current_inj_A>
-				<current_inj_B>+0+0i A</current_inj_B>
-				<current_inj_C>+0+0i A</current_inj_C>
+				<current_inj_A>+1.1985e-12-1.96038e-13j A</current_inj_A>
+				<current_inj_B>-5.22291e-13-5.45536e-13j A</current_inj_B>
+				<current_inj_C>-0.0984785+0.47181j A</current_inj_C>
 				<current_AB>+0+0j A</current_AB>
 				<current_BC>+0+0j A</current_BC>
 				<current_CA>+0+0j A</current_CA>
@@ -749,7 +1203,7 @@
 				<service_status>IN_SERVICE</service_status>
 				<service_status_double>-1</service_status_double>
 				<previous_uptime>-1 min</previous_uptime>
-				<current_uptime>-1 min</current_uptime>
+				<current_uptime>+0 min</current_uptime>
 				<Norton_dynamic>FALSE</Norton_dynamic>
 				<Norton_dynamic_child>FALSE</Norton_dynamic_child>
 				<generator_dynamic>FALSE</generator_dynamic>
@@ -778,12 +1232,12 @@
 				<bustype>PQ</bustype>
 				<busflags>HASSOURCE</busflags>
 				<maximum_voltage_error>+0.00240178 V</maximum_voltage_error>
-				<voltage_A>+2401.78+0d V</voltage_A>
-				<voltage_B>+2401.78-120d V</voltage_B>
-				<voltage_C>+2401.78+120d V</voltage_C>
-				<voltage_AB>+0+0d V</voltage_AB>
-				<voltage_BC>+0+0d V</voltage_BC>
-				<voltage_CA>+0+0d V</voltage_CA>
+				<voltage_A>+2402.06+0.000507248d V</voltage_A>
+				<voltage_B>+2401.6-119.994d V</voltage_B>
+				<voltage_C>+2401.42+119.987d V</voltage_C>
+				<voltage_AB>+4159.98+30.0001d V</voltage_AB>
+				<voltage_BC>+4159.94-90.0048d V</voltage_BC>
+				<voltage_CA>+4159.65+149.998d V</voltage_CA>
 				<current_A>+0+0i A</current_A>
 				<current_B>+0+0i A</current_B>
 				<current_C>+0+0i A</current_C>
@@ -800,9 +1254,9 @@
 				<deltamode_generator_current_B>+0+0j A</deltamode_generator_current_B>
 				<deltamode_generator_current_C>+0+0j A</deltamode_generator_current_C>
 				<deltamode_PGenTotal>+0+0j</deltamode_PGenTotal>
-				<current_inj_A>+0+0i A</current_inj_A>
-				<current_inj_B>+0+0i A</current_inj_B>
-				<current_inj_C>+0+0i A</current_inj_C>
+				<current_inj_A>+0+0j A</current_inj_A>
+				<current_inj_B>+0+0j A</current_inj_B>
+				<current_inj_C>-0.0984785+0.47181j A</current_inj_C>
 				<current_AB>+0+0j A</current_AB>
 				<current_BC>+0+0j A</current_BC>
 				<current_CA>+0+0j A</current_CA>
@@ -846,7 +1300,7 @@
 				<service_status>IN_SERVICE</service_status>
 				<service_status_double>-1</service_status_double>
 				<previous_uptime>-1 min</previous_uptime>
-				<current_uptime>-1 min</current_uptime>
+				<current_uptime>+0 min</current_uptime>
 				<Norton_dynamic>FALSE</Norton_dynamic>
 				<Norton_dynamic_child>FALSE</Norton_dynamic_child>
 				<generator_dynamic>FALSE</generator_dynamic>
@@ -889,20 +1343,20 @@
 				<measured_reactive_energy>+0 VAh</measured_reactive_energy>
 				<measured_reactive_energy_delta>+0 VAh</measured_reactive_energy_delta>
 				<measured_energy_delta_timestep>-1 s</measured_energy_delta_timestep>
-				<measured_power>+0+0j VA</measured_power>
-				<measured_power_A>+0+0j VA</measured_power_A>
-				<measured_power_B>+0+0j VA</measured_power_B>
-				<measured_power_C>+0+0j VA</measured_power_C>
-				<measured_demand>+0 W</measured_demand>
-				<measured_real_power>+0 W</measured_real_power>
-				<measured_reactive_power>+0 VAr</measured_reactive_power>
+				<measured_power>+1157.58+18.2078d VA</measured_power>
+				<measured_power_A>+2.56211e-09+107.465d VA</measured_power_A>
+				<measured_power_B>+2.77594e-09-137.786d VA</measured_power_B>
+				<measured_power_C>+1157.58+18.2078d VA</measured_power_C>
+				<measured_demand>+1099.62 W</measured_demand>
+				<measured_real_power>+1099.62 W</measured_real_power>
+				<measured_reactive_power>+361.702 VAr</measured_reactive_power>
 				<meter_power_consumption>+0+0j VA</meter_power_consumption>
-				<measured_voltage_A>+0+0d V</measured_voltage_A>
-				<measured_voltage_B>+0+0d V</measured_voltage_B>
-				<measured_voltage_C>+0+0d V</measured_voltage_C>
-				<measured_voltage_AB>+0+0d V</measured_voltage_AB>
-				<measured_voltage_BC>+0+0d V</measured_voltage_BC>
-				<measured_voltage_CA>+0+0d V</measured_voltage_CA>
+				<measured_voltage_A>+2401.79+2.67408e-05d V</measured_voltage_A>
+				<measured_voltage_B>+2401.77-120d V</measured_voltage_B>
+				<measured_voltage_C>+2401.72+119.998d V</measured_voltage_C>
+				<measured_voltage_AB>+4160+30d V</measured_voltage_AB>
+				<measured_voltage_BC>+4160-90.0014d V</measured_voltage_BC>
+				<measured_voltage_CA>+4159.91+149.999d V</measured_voltage_CA>
 				<measured_real_max_voltage_A_in_interval>+0 V</measured_real_max_voltage_A_in_interval>
 				<measured_real_max_voltage_B_in_interval>+0 V</measured_real_max_voltage_B_in_interval>
 				<measured_real_max_voltage_C_in_interval>+0 V</measured_real_max_voltage_C_in_interval>
@@ -958,9 +1412,9 @@
 				<measured_avg_real_power_C_in_interval>+0 W</measured_avg_real_power_C_in_interval>
 				<measured_avg_reactive_power_C_in_interval>+0 VAr</measured_avg_reactive_power_C_in_interval>
 				<measured_stats_interval>-1 s</measured_stats_interval>
-				<measured_current_A>+0+0j A</measured_current_A>
-				<measured_current_B>+0+0j A</measured_current_B>
-				<measured_current_C>+0+0j A</measured_current_C>
+				<measured_current_A>-3.20147e-13-1.01757e-12j A</measured_current_A>
+				<measured_current_B>+1.10055e-12+3.53051e-13j A</measured_current_B>
+				<measured_current_C>-0.0984785+0.47181j A</measured_current_C>
 				<customer_interrupted>FALSE</customer_interrupted>
 				<customer_interrupted_secondary>FALSE</customer_interrupted_secondary>
 				<monthly_bill>+0 $</monthly_bill>
@@ -981,12 +1435,12 @@
 				<bustype>PQ</bustype>
 				<busflags>HASSOURCE</busflags>
 				<maximum_voltage_error>+0.00240178 V</maximum_voltage_error>
-				<voltage_A>+2401.78+0d V</voltage_A>
-				<voltage_B>+2401.78-120d V</voltage_B>
-				<voltage_C>+2401.78+120d V</voltage_C>
-				<voltage_AB>+0+0d V</voltage_AB>
-				<voltage_BC>+0+0d V</voltage_BC>
-				<voltage_CA>+0+0d V</voltage_CA>
+				<voltage_A>+2401.79+2.67408e-05d V</voltage_A>
+				<voltage_B>+2401.77-120d V</voltage_B>
+				<voltage_C>+2401.72+119.998d V</voltage_C>
+				<voltage_AB>+4160+30d V</voltage_AB>
+				<voltage_BC>+4160-90.0014d V</voltage_BC>
+				<voltage_CA>+4159.91+149.999d V</voltage_CA>
 				<current_A>+0+0i A</current_A>
 				<current_B>+0+0i A</current_B>
 				<current_C>+0+0i A</current_C>
@@ -1003,9 +1457,9 @@
 				<deltamode_generator_current_B>+0+0j A</deltamode_generator_current_B>
 				<deltamode_generator_current_C>+0+0j A</deltamode_generator_current_C>
 				<deltamode_PGenTotal>+0+0j</deltamode_PGenTotal>
-				<current_inj_A>+0+0i A</current_inj_A>
-				<current_inj_B>+0+0i A</current_inj_B>
-				<current_inj_C>+0+0i A</current_inj_C>
+				<current_inj_A>-3.20147e-13-1.01757e-12j A</current_inj_A>
+				<current_inj_B>+1.10055e-12+3.53051e-13j A</current_inj_B>
+				<current_inj_C>-0.0984785+0.47181j A</current_inj_C>
 				<current_AB>+0+0j A</current_AB>
 				<current_BC>+0+0j A</current_BC>
 				<current_CA>+0+0j A</current_CA>
@@ -1049,7 +1503,7 @@
 				<service_status>IN_SERVICE</service_status>
 				<service_status_double>-1</service_status_double>
 				<previous_uptime>-1 min</previous_uptime>
-				<current_uptime>-1 min</current_uptime>
+				<current_uptime>+0 min</current_uptime>
 				<Norton_dynamic>FALSE</Norton_dynamic>
 				<Norton_dynamic_child>FALSE</Norton_dynamic_child>
 				<generator_dynamic>FALSE</generator_dynamic>
@@ -1105,25 +1559,25 @@
 				<status>CLOSED</status>
 				<from>Node1</from>
 				<to>Node2</to>
-				<power_in>+0+0j VA</power_in>
-				<power_out>+0+0j VA</power_out>
-				<power_out_real>+0 W</power_out_real>
-				<power_losses>+0+0j VA</power_losses>
-				<power_in_A>+0+0j VA</power_in_A>
-				<power_in_B>+0+0j VA</power_in_B>
-				<power_in_C>+0+0j VA</power_in_C>
-				<power_out_A>+0+0j VA</power_out_A>
-				<power_out_B>+0+0j VA</power_out_B>
-				<power_out_C>+0+0j VA</power_out_C>
-				<power_losses_A>+0+0j VA</power_losses_A>
-				<power_losses_B>+0+0j VA</power_losses_B>
-				<power_losses_C>+0+0j VA</power_losses_C>
-				<current_out_A>+0+0i A</current_out_A>
-				<current_out_B>+0+0i A</current_out_B>
-				<current_out_C>+0+0i A</current_out_C>
-				<current_in_A>+0+0i A</current_in_A>
-				<current_in_B>+0+0i A</current_in_B>
-				<current_in_C>+0+0i A</current_in_C>
+				<power_in>+1099.63+361.756j VA</power_in>
+				<power_out>+1099.62+361.742j VA</power_out>
+				<power_out_real>+1099.62 W</power_out_real>
+				<power_losses>+0.00392985+0.01384j VA</power_losses>
+				<power_in_A>-1.46157e-09-1.19161e-08j VA</power_in_A>
+				<power_in_B>+6.13252e-09+2.32671e-08j VA</power_in_B>
+				<power_in_C>+1099.63+361.756j VA</power_in_C>
+				<power_out_A>-1.46157e-09-1.19162e-08j VA</power_out_A>
+				<power_out_B>+6.13237e-09+2.32671e-08j VA</power_out_B>
+				<power_out_C>+1099.62+361.742j VA</power_out_C>
+				<power_losses_A>+3.47364e-15+7.43453e-14j VA</power_losses_A>
+				<power_losses_B>+1.50288e-13+5.48793e-14j VA</power_losses_B>
+				<power_losses_C>+0.00392985+0.01384j VA</power_losses_C>
+				<current_out_A>-2.03008e-13+1.65512e-12j A</current_out_A>
+				<current_out_B>-3.22467e-12+8.782e-13j A</current_out_B>
+				<current_out_C>-0.0328525+0.157396j A</current_out_C>
+				<current_in_A>-2.03008e-13+1.65512e-12j A</current_in_A>
+				<current_in_B>-3.22467e-12+8.782e-13j A</current_in_B>
+				<current_in_C>-0.0328525+0.157396j A</current_in_C>
 				<fault_current_in_A>+0+0j A</fault_current_in_A>
 				<fault_current_in_B>+0+0j A</fault_current_in_B>
 				<fault_current_in_C>+0+0j A</fault_current_in_C>
@@ -1134,7 +1588,7 @@
 				<fault_voltage_B>+0+0i A</fault_voltage_B>
 				<fault_voltage_C>+0+0i A</fault_voltage_C>
 				<overloaded_status>FALSE</overloaded_status>
-				<flow_direction>UNKNOWN</flow_direction>
+				<flow_direction>CF|BN|AN</flow_direction>
 				<mean_repair_time>+0 s</mean_repair_time>
 				<continuous_rating_A>+1000 A</continuous_rating_A>
 				<continuous_rating_B>+1000 A</continuous_rating_B>
@@ -1162,25 +1616,25 @@
 				<status>CLOSED</status>
 				<from>substation_meter</from>
 				<to>Node3</to>
-				<power_in>+0+0j VA</power_in>
-				<power_out>+0+0j VA</power_out>
-				<power_out_real>+0 W</power_out_real>
-				<power_losses>+0+0j VA</power_losses>
-				<power_in_A>+0+0j VA</power_in_A>
-				<power_in_B>+0+0j VA</power_in_B>
-				<power_in_C>+0+0j VA</power_in_C>
-				<power_out_A>+0+0j VA</power_out_A>
-				<power_out_B>+0+0j VA</power_out_B>
-				<power_out_C>+0+0j VA</power_out_C>
-				<power_losses_A>+0+0j VA</power_losses_A>
-				<power_losses_B>+0+0j VA</power_losses_B>
-				<power_losses_C>+0+0j VA</power_losses_C>
-				<current_out_A>+0+0i A</current_out_A>
-				<current_out_B>+0+0i A</current_out_B>
-				<current_out_C>+0+0i A</current_out_C>
-				<current_in_A>+0+0i A</current_in_A>
-				<current_in_B>+0+0i A</current_in_B>
-				<current_in_C>+0+0i A</current_in_C>
+				<power_in>+1157.58+18.2078d VA</power_in>
+				<power_out>+1099.58+361.578j VA</power_out>
+				<power_out_real>+1099.58 W</power_out_real>
+				<power_losses>+0.129277+74.1482d VA</power_losses>
+				<power_in_A>+2.56211e-09+107.465d VA</power_in_A>
+				<power_in_B>+2.77594e-09-137.786d VA</power_in_B>
+				<power_in_C>+1157.58+18.2078d VA</power_in_C>
+				<power_out_A>-7.6898e-10+2.44414e-09j VA</power_out_A>
+				<power_out_B>-2.0558e-09-1.86521e-09j VA</power_out_B>
+				<power_out_C>+1099.58+361.578j VA</power_out_C>
+				<power_losses_A>+1.42722e-13-68.218d VA</power_losses_A>
+				<power_losses_B>+1.65858e-13+12.9602d VA</power_losses_B>
+				<power_losses_C>+0.129277+74.1482d VA</power_losses_C>
+				<current_out_A>-3.20147e-13-1.01757e-12j A</current_out_A>
+				<current_out_B>+1.10055e-12+3.53051e-13j A</current_out_B>
+				<current_out_C>-0.0984785+0.47181j A</current_out_C>
+				<current_in_A>-3.20147e-13-1.01757e-12j A</current_in_A>
+				<current_in_B>+1.10055e-12+3.53051e-13j A</current_in_B>
+				<current_in_C>-0.0984785+0.47181j A</current_in_C>
 				<fault_current_in_A>+0+0j A</fault_current_in_A>
 				<fault_current_in_B>+0+0j A</fault_current_in_B>
 				<fault_current_in_C>+0+0j A</fault_current_in_C>
@@ -1191,7 +1645,7 @@
 				<fault_voltage_B>+0+0i A</fault_voltage_B>
 				<fault_voltage_C>+0+0i A</fault_voltage_C>
 				<overloaded_status>FALSE</overloaded_status>
-				<flow_direction>UNKNOWN</flow_direction>
+				<flow_direction>CF|BN|AN</flow_direction>
 				<mean_repair_time>+0 s</mean_repair_time>
 				<continuous_rating_A>+1000 A</continuous_rating_A>
 				<continuous_rating_B>+1000 A</continuous_rating_B>
@@ -1219,25 +1673,25 @@
 				<status>CLOSED</status>
 				<from>Node3</from>
 				<to>Node4</to>
-				<power_in>+0+0j VA</power_in>
-				<power_out>+0+0j VA</power_out>
-				<power_out_real>+0 W</power_out_real>
-				<power_losses>+0+0j VA</power_losses>
-				<power_in_A>+0+0j VA</power_in_A>
-				<power_in_B>+0+0j VA</power_in_B>
-				<power_in_C>+0+0j VA</power_in_C>
-				<power_out_A>+0+0j VA</power_out_A>
-				<power_out_B>+0+0j VA</power_out_B>
-				<power_out_C>+0+0j VA</power_out_C>
-				<power_losses_A>+0+0j VA</power_losses_A>
-				<power_losses_B>+0+0j VA</power_losses_B>
-				<power_losses_C>+0+0j VA</power_losses_C>
-				<current_out_A>+0+0i A</current_out_A>
-				<current_out_B>+0+0i A</current_out_B>
-				<current_out_C>+0+0i A</current_out_C>
-				<current_in_A>+0+0i A</current_in_A>
-				<current_in_B>+0+0i A</current_in_B>
-				<current_in_C>+0+0i A</current_in_C>
+				<power_in>+1099.58+361.578j VA</power_in>
+				<power_out>+1099.55+361.453j VA</power_out>
+				<power_out_real>+1099.55 W</power_out_real>
+				<power_losses>+0.035312+0.124361j VA</power_losses>
+				<power_in_A>+2.8787e-09+4.70881e-10j VA</power_in_A>
+				<power_in_B>+1.76184e-09+4.31316e-10j VA</power_in_B>
+				<power_in_C>+1099.58+361.578j VA</power_in_C>
+				<power_out_A>+2.87886e-09+4.70919e-10j VA</power_out_A>
+				<power_out_B>+1.76176e-09+4.31388e-10j VA</power_out_B>
+				<power_out_C>+1099.55+361.453j VA</power_out_C>
+				<power_losses_A>+1.57919e-13-3.82255e-14j VA</power_losses_A>
+				<power_losses_B>+8.12699e-14-7.17027e-14j VA</power_losses_B>
+				<power_losses_C>+0.035312+0.124361j VA</power_losses_C>
+				<current_out_A>+1.1985e-12-1.96038e-13j A</current_out_A>
+				<current_out_B>-5.22291e-13-5.45536e-13j A</current_out_B>
+				<current_out_C>-0.0984785+0.47181j A</current_out_C>
+				<current_in_A>+1.1985e-12-1.96038e-13j A</current_in_A>
+				<current_in_B>-5.22291e-13-5.45536e-13j A</current_in_B>
+				<current_in_C>-0.0984785+0.47181j A</current_in_C>
 				<fault_current_in_A>+0+0j A</fault_current_in_A>
 				<fault_current_in_B>+0+0j A</fault_current_in_B>
 				<fault_current_in_C>+0+0j A</fault_current_in_C>
@@ -1248,7 +1702,7 @@
 				<fault_voltage_B>+0+0i A</fault_voltage_B>
 				<fault_voltage_C>+0+0i A</fault_voltage_C>
 				<overloaded_status>FALSE</overloaded_status>
-				<flow_direction>UNKNOWN</flow_direction>
+				<flow_direction>CF|BN|AN</flow_direction>
 				<mean_repair_time>+0 s</mean_repair_time>
 				<continuous_rating_A>+1000 A</continuous_rating_A>
 				<continuous_rating_B>+1000 A</continuous_rating_B>
@@ -1457,25 +1911,25 @@
 				<status>CLOSED</status>
 				<from>Node2</from>
 				<to>substation_meter</to>
-				<power_in>+0+0j VA</power_in>
-				<power_out>+0+0j VA</power_out>
-				<power_out_real>+0 W</power_out_real>
-				<power_losses>+0+0j VA</power_losses>
-				<power_in_A>+0+0j VA</power_in_A>
-				<power_in_B>+0+0j VA</power_in_B>
-				<power_in_C>+0+0j VA</power_in_C>
-				<power_out_A>+0+0j VA</power_out_A>
-				<power_out_B>+0+0j VA</power_out_B>
-				<power_out_C>+0+0j VA</power_out_C>
-				<power_losses_A>+0+0j VA</power_losses_A>
-				<power_losses_B>+0+0j VA</power_losses_B>
-				<power_losses_C>+0+0j VA</power_losses_C>
-				<current_out_A>+0+0i A</current_out_A>
-				<current_out_B>+0+0i A</current_out_B>
-				<current_out_C>+0+0i A</current_out_C>
-				<current_in_A>+0+0i A</current_in_A>
-				<current_in_B>+0+0i A</current_in_B>
-				<current_in_C>+0+0i A</current_in_C>
+				<power_in>+1099.62+361.742j VA</power_in>
+				<power_out>+1157.58+18.2078d VA</power_out>
+				<power_out_real>+1099.62 W</power_out_real>
+				<power_losses>+0.00670024+0.0402014j VA</power_losses>
+				<power_in_A>-4.4275e-10+7.37914e-11j VA</power_in_A>
+				<power_in_B>+5.66878e-10-5.84662e-09j VA</power_in_B>
+				<power_in_C>+1099.62+361.742j VA</power_in_C>
+				<power_out_A>+4.48857e-10+170.538d VA</power_out_A>
+				<power_out_B>+5.87404e-09-84.462d VA</power_out_B>
+				<power_out_C>+1157.58+18.2078d VA</power_out_C>
+				<power_losses_A>+nan+0j VA</power_losses_A>
+				<power_losses_B>+nan+0j VA</power_losses_B>
+				<power_losses_C>+nan+0j VA</power_losses_C>
+				<current_out_A>-1.84341e-13-3.07236e-14j A</current_out_A>
+				<current_out_B>+1.99016e-12-1.42154e-12j A</current_out_B>
+				<current_out_C>-0.0984785+0.47181j A</current_out_C>
+				<current_in_A>-6.14964e-14-1.02494e-14j A</current_in_A>
+				<current_in_B>+6.63919e-13-4.74228e-13j A</current_in_B>
+				<current_in_C>-0.0328525+0.157396j A</current_in_C>
 				<fault_current_in_A>+0+0j A</fault_current_in_A>
 				<fault_current_in_B>+0+0j A</fault_current_in_B>
 				<fault_current_in_C>+0+0j A</fault_current_in_C>
@@ -1486,7 +1940,7 @@
 				<fault_voltage_B>+0+0i A</fault_voltage_B>
 				<fault_voltage_C>+0+0i A</fault_voltage_C>
 				<overloaded_status>FALSE</overloaded_status>
-				<flow_direction>UNKNOWN</flow_direction>
+				<flow_direction>CF|BN|AN</flow_direction>
 				<mean_repair_time>+0 s</mean_repair_time>
 				<continuous_rating_A>+6000 A</continuous_rating_A>
 				<continuous_rating_B>+1000 A</continuous_rating_B>
@@ -1527,25 +1981,25 @@
 				<status>CLOSED</status>
 				<from>Node4</from>
 				<to>secondary_node</to>
-				<power_in>+0+0j VA</power_in>
-				<power_out>+0+0j VA</power_out>
-				<power_out_real>+0 W</power_out_real>
-				<power_losses>+0+0j VA</power_losses>
+				<power_in>+1099.55+361.453j VA</power_in>
+				<power_out>+1157.34+18.1883d VA</power_out>
+				<power_out_real>+1099.51 W</power_out_real>
+				<power_losses>+0.033852+0.20111j VA</power_losses>
 				<power_in_A>+0+0j VA</power_in_A>
-				<power_in_B>+0+0j VA</power_in_B>
-				<power_in_C>+0+0j VA</power_in_C>
-				<power_out_A>+0+0j VA</power_out_A>
-				<power_out_B>+0+0j VA</power_out_B>
+				<power_in_B>-0+0j VA</power_in_B>
+				<power_in_C>+1099.55+361.453j VA</power_in_C>
+				<power_out_A>+578.669+18.1883d VA</power_out_A>
+				<power_out_B>+549.756+180.626j VA</power_out_B>
 				<power_out_C>+0+0j VA</power_out_C>
 				<power_losses_A>+0+0j VA</power_losses_A>
 				<power_losses_B>+0+0j VA</power_losses_B>
-				<power_losses_C>+0+0j VA</power_losses_C>
-				<current_out_A>+0+0i A</current_out_A>
-				<current_out_B>+0+0i A</current_out_B>
-				<current_out_C>+0+0i A</current_out_C>
-				<current_in_A>+0+0i A</current_in_A>
-				<current_in_B>+0+0i A</current_in_B>
-				<current_in_C>+0+0i A</current_in_C>
+				<power_losses_C>+0.033852+0.20111j VA</power_losses_C>
+				<current_out_A>-0.984786+4.7181j A</current_out_A>
+				<current_out_B>+0.984786-4.7181j A</current_out_B>
+				<current_out_C>+1.38243e-10+2.32831e-10j A</current_out_C>
+				<current_in_A>+0+0j A</current_in_A>
+				<current_in_B>+0+0j A</current_in_B>
+				<current_in_C>-0.0984785+0.47181j A</current_in_C>
 				<fault_current_in_A>+0+0j A</fault_current_in_A>
 				<fault_current_in_B>+0+0j A</fault_current_in_B>
 				<fault_current_in_C>+0+0j A</fault_current_in_C>
@@ -1556,7 +2010,7 @@
 				<fault_voltage_B>+0+0i A</fault_voltage_B>
 				<fault_voltage_C>+0+0i A</fault_voltage_C>
 				<overloaded_status>FALSE</overloaded_status>
-				<flow_direction>UNKNOWN</flow_direction>
+				<flow_direction>CF|BR|AR</flow_direction>
 				<mean_repair_time>+0 s</mean_repair_time>
 				<continuous_rating_A>+400 A</continuous_rating_A>
 				<continuous_rating_B>+1000 A</continuous_rating_B>
@@ -1593,12 +2047,12 @@
 				<bustype>PQ</bustype>
 				<busflags>HASSOURCE</busflags>
 				<maximum_voltage_error>+0.00012 V</maximum_voltage_error>
-				<voltage_1>+120+120d V</voltage_1>
-				<voltage_2>+120+120d V</voltage_2>
+				<voltage_1>+120.061+119.978d V</voltage_1>
+				<voltage_2>+120.061+119.978d V</voltage_2>
 				<voltage_N>+0+0d V</voltage_N>
-				<voltage_12>+240+120d V</voltage_12>
-				<voltage_1N>+120+120d V</voltage_1N>
-				<voltage_2N>+120+120d V</voltage_2N>
+				<voltage_12>+240.122+119.978d V</voltage_12>
+				<voltage_1N>+120.061+119.978d V</voltage_1N>
+				<voltage_2N>+120.061+119.978d V</voltage_2N>
 				<prerotated_current_1>+0+0i A</prerotated_current_1>
 				<prerotated_current_2>+0+0i A</prerotated_current_2>
 				<prerotated_current_12>+0+0i A</prerotated_current_12>
@@ -1641,7 +2095,7 @@
 				<service_status>IN_SERVICE</service_status>
 				<service_status_double>-1</service_status_double>
 				<previous_uptime>-1 min</previous_uptime>
-				<current_uptime>-1 min</current_uptime>
+				<current_uptime>+0 min</current_uptime>
 				<behaving_as_swing>FALSE</behaving_as_swing>
 				<frequency_measure_type>NONE</frequency_measure_type>
 				<sfm_Tf>+0.01 s</sfm_Tf>
@@ -1672,16 +2126,16 @@
 				<measured_reactive_energy>+0 VAh</measured_reactive_energy>
 				<measured_reactive_energy_delta>+0 VAh</measured_reactive_energy_delta>
 				<measured_energy_delta_timestep>-1 s</measured_energy_delta_timestep>
-				<measured_power>+0+0j VA</measured_power>
-				<indiv_measured_power_1>+0+0i VA</indiv_measured_power_1>
-				<indiv_measured_power_2>+0+0i VA</indiv_measured_power_2>
-				<indiv_measured_power_N>+0+0i VA</indiv_measured_power_N>
-				<measured_demand>+0 W</measured_demand>
-				<measured_real_power>+0 W</measured_real_power>
-				<measured_reactive_power>+0 VAr</measured_reactive_power>
+				<measured_power>+319.658+18.1883d VA</measured_power>
+				<indiv_measured_power_1>+159.829+18.1883d VA</indiv_measured_power_1>
+				<indiv_measured_power_2>+151.843+49.8892j VA</indiv_measured_power_2>
+				<indiv_measured_power_N>+0+0d VA</indiv_measured_power_N>
+				<measured_demand>+303.687 W</measured_demand>
+				<measured_real_power>+303.687 W</measured_real_power>
+				<measured_reactive_power>+99.7784 VAr</measured_reactive_power>
 				<meter_power_consumption>+0+0j VA</meter_power_consumption>
-				<measured_voltage_1>+0+0d V</measured_voltage_1>
-				<measured_voltage_2>+0+0d V</measured_voltage_2>
+				<measured_voltage_1>+120.061+119.978d V</measured_voltage_1>
+				<measured_voltage_2>+120.061+119.978d V</measured_voltage_2>
 				<measured_voltage_N>+0+0d V</measured_voltage_N>
 				<measured_real_max_voltage_1_in_interval>+0 V</measured_real_max_voltage_1_in_interval>
 				<measured_real_max_voltage_2_in_interval>+0 V</measured_real_max_voltage_2_in_interval>
@@ -1705,9 +2159,9 @@
 				<measured_avg_real_power_in_interval>+0 W</measured_avg_real_power_in_interval>
 				<measured_avg_reactive_power_in_interval>+0 VAr</measured_avg_reactive_power_in_interval>
 				<measured_stats_interval>+0 s</measured_stats_interval>
-				<measured_current_1>+0+0i A</measured_current_1>
-				<measured_current_2>+0+0i A</measured_current_2>
-				<measured_current_N>+0+0i A</measured_current_N>
+				<measured_current_1>-0.271999+1.30315j A</measured_current_1>
+				<measured_current_2>+0.271999-1.30315j A</measured_current_2>
+				<measured_current_N>-0-0j A</measured_current_N>
 				<customer_interrupted>FALSE</customer_interrupted>
 				<customer_interrupted_secondary>FALSE</customer_interrupted_secondary>
 				<monthly_bill>+0 $</monthly_bill>
@@ -1728,12 +2182,12 @@
 				<bustype>PQ</bustype>
 				<busflags>HASSOURCE</busflags>
 				<maximum_voltage_error>+0.00012 V</maximum_voltage_error>
-				<voltage_1>+120+120d V</voltage_1>
-				<voltage_2>+120+120d V</voltage_2>
+				<voltage_1>+120.061+119.978d V</voltage_1>
+				<voltage_2>+120.061+119.978d V</voltage_2>
 				<voltage_N>+0+0d V</voltage_N>
-				<voltage_12>+240+120d V</voltage_12>
-				<voltage_1N>+120+120d V</voltage_1N>
-				<voltage_2N>+120+120d V</voltage_2N>
+				<voltage_12>+240.122+119.978d V</voltage_12>
+				<voltage_1N>+120.061+119.978d V</voltage_1N>
+				<voltage_2N>+120.061+119.978d V</voltage_2N>
 				<prerotated_current_1>+0+0i A</prerotated_current_1>
 				<prerotated_current_2>+0+0i A</prerotated_current_2>
 				<prerotated_current_12>+0+0i A</prerotated_current_12>
@@ -1758,7 +2212,7 @@
 				<shunt_1>+0+0i S</shunt_1>
 				<shunt_2>+0+0i S</shunt_2>
 				<shunt_12>+0+0i S</shunt_12>
-				<house_present>FALSE</house_present>
+				<house_present>TRUE</house_present>
 				<Norton_dynamic>FALSE</Norton_dynamic>
 				<Norton_dynamic_child>FALSE</Norton_dynamic_child>
 				<generator_dynamic>FALSE</generator_dynamic>
@@ -1776,7 +2230,7 @@
 				<service_status>IN_SERVICE</service_status>
 				<service_status_double>-1</service_status_double>
 				<previous_uptime>-1 min</previous_uptime>
-				<current_uptime>-1 min</current_uptime>
+				<current_uptime>+0 min</current_uptime>
 				<behaving_as_swing>FALSE</behaving_as_swing>
 				<frequency_measure_type>NONE</frequency_measure_type>
 				<sfm_Tf>+0.01 s</sfm_Tf>
@@ -1795,24 +2249,25 @@
 			</triplex_meter>
 			<triplex_meter>
 				<id>26</id>
-				<rank>3</rank>
+				<rank>5</rank>
 				<out_svc>NEVER</out_svc>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>mr_meter2</name>
 				<measured_real_energy>+0 Wh</measured_real_energy>
 				<measured_real_energy_delta>+0 Wh</measured_real_energy_delta>
 				<measured_reactive_energy>+0 VAh</measured_reactive_energy>
 				<measured_reactive_energy_delta>+0 VAh</measured_reactive_energy_delta>
 				<measured_energy_delta_timestep>-1 s</measured_energy_delta_timestep>
-				<measured_power>+0+0j VA</measured_power>
-				<indiv_measured_power_1>+0+0i VA</indiv_measured_power_1>
-				<indiv_measured_power_2>+0+0i VA</indiv_measured_power_2>
-				<indiv_measured_power_N>+0+0i VA</indiv_measured_power_N>
-				<measured_demand>+0 W</measured_demand>
-				<measured_real_power>+0 W</measured_real_power>
-				<measured_reactive_power>+0 VAr</measured_reactive_power>
+				<measured_power>+502.958+18.1883d VA</measured_power>
+				<indiv_measured_power_1>+251.479+18.1883d VA</indiv_measured_power_1>
+				<indiv_measured_power_2>+238.914+78.497j VA</indiv_measured_power_2>
+				<indiv_measured_power_N>+0+0d VA</indiv_measured_power_N>
+				<measured_demand>+477.828 W</measured_demand>
+				<measured_real_power>+477.828 W</measured_real_power>
+				<measured_reactive_power>+156.994 VAr</measured_reactive_power>
 				<meter_power_consumption>+0+0j VA</meter_power_consumption>
-				<measured_voltage_1>+0+0d V</measured_voltage_1>
-				<measured_voltage_2>+0+0d V</measured_voltage_2>
+				<measured_voltage_1>+120.061+119.978d V</measured_voltage_1>
+				<measured_voltage_2>+120.061+119.978d V</measured_voltage_2>
 				<measured_voltage_N>+0+0d V</measured_voltage_N>
 				<measured_real_max_voltage_1_in_interval>+0 V</measured_real_max_voltage_1_in_interval>
 				<measured_real_max_voltage_2_in_interval>+0 V</measured_real_max_voltage_2_in_interval>
@@ -1836,9 +2291,9 @@
 				<measured_avg_real_power_in_interval>+0 W</measured_avg_real_power_in_interval>
 				<measured_avg_reactive_power_in_interval>+0 VAr</measured_avg_reactive_power_in_interval>
 				<measured_stats_interval>+0 s</measured_stats_interval>
-				<measured_current_1>+0+0i A</measured_current_1>
-				<measured_current_2>+0+0i A</measured_current_2>
-				<measured_current_N>+0+0i A</measured_current_N>
+				<measured_current_1>-0.427971+2.05041j A</measured_current_1>
+				<measured_current_2>+0.427971-2.05041j A</measured_current_2>
+				<measured_current_N>-0-0j A</measured_current_N>
 				<customer_interrupted>FALSE</customer_interrupted>
 				<customer_interrupted_secondary>FALSE</customer_interrupted_secondary>
 				<monthly_bill>+0 $</monthly_bill>
@@ -1858,13 +2313,13 @@
 				<third_tier_energy>+0 kWh</third_tier_energy>
 				<bustype>PQ</bustype>
 				<busflags>HASSOURCE</busflags>
-				<maximum_voltage_error>+0 V</maximum_voltage_error>
-				<voltage_1>+0+0d V</voltage_1>
-				<voltage_2>+0+0d V</voltage_2>
+				<maximum_voltage_error>+0.00012 V</maximum_voltage_error>
+				<voltage_1>+120.061+119.978d V</voltage_1>
+				<voltage_2>+120.061+119.978d V</voltage_2>
 				<voltage_N>+0+0d V</voltage_N>
-				<voltage_12>+0+0d V</voltage_12>
-				<voltage_1N>+0+0d V</voltage_1N>
-				<voltage_2N>+0+0d V</voltage_2N>
+				<voltage_12>+240.122+119.978d V</voltage_12>
+				<voltage_1N>+120.061+119.978d V</voltage_1N>
+				<voltage_2N>+120.061+119.978d V</voltage_2N>
 				<prerotated_current_1>+0+0i A</prerotated_current_1>
 				<prerotated_current_2>+0+0i A</prerotated_current_2>
 				<prerotated_current_12>+0+0i A</prerotated_current_12>
@@ -1889,7 +2344,7 @@
 				<shunt_1>+0+0i S</shunt_1>
 				<shunt_2>+0+0i S</shunt_2>
 				<shunt_12>+0+0i S</shunt_12>
-				<house_present>FALSE</house_present>
+				<house_present>TRUE</house_present>
 				<Norton_dynamic>FALSE</Norton_dynamic>
 				<Norton_dynamic_child>FALSE</Norton_dynamic_child>
 				<generator_dynamic>FALSE</generator_dynamic>
@@ -1907,7 +2362,7 @@
 				<service_status>IN_SERVICE</service_status>
 				<service_status_double>-1</service_status_double>
 				<previous_uptime>-1 min</previous_uptime>
-				<current_uptime>-1 min</current_uptime>
+				<current_uptime>+0 min</current_uptime>
 				<behaving_as_swing>FALSE</behaving_as_swing>
 				<frequency_measure_type>NONE</frequency_measure_type>
 				<sfm_Tf>+0.01 s</sfm_Tf>
@@ -1926,24 +2381,25 @@
 			</triplex_meter>
 			<triplex_meter>
 				<id>33</id>
-				<rank>3</rank>
+				<rank>5</rank>
 				<out_svc>NEVER</out_svc>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>mr_meter3</name>
 				<measured_real_energy>+0 Wh</measured_real_energy>
 				<measured_real_energy_delta>+0 Wh</measured_real_energy_delta>
 				<measured_reactive_energy>+0 VAh</measured_reactive_energy>
 				<measured_reactive_energy_delta>+0 VAh</measured_reactive_energy_delta>
 				<measured_energy_delta_timestep>-1 s</measured_energy_delta_timestep>
-				<measured_power>+0+0j VA</measured_power>
-				<indiv_measured_power_1>+0+0i VA</indiv_measured_power_1>
-				<indiv_measured_power_2>+0+0i VA</indiv_measured_power_2>
-				<indiv_measured_power_N>+0+0i VA</indiv_measured_power_N>
-				<measured_demand>+0 W</measured_demand>
-				<measured_real_power>+0 W</measured_real_power>
-				<measured_reactive_power>+0 VAr</measured_reactive_power>
+				<measured_power>+334.719+18.1883d VA</measured_power>
+				<indiv_measured_power_1>+167.36+18.1883d VA</indiv_measured_power_1>
+				<indiv_measured_power_2>+158.998+52.2398j VA</indiv_measured_power_2>
+				<indiv_measured_power_N>+0+0d VA</indiv_measured_power_N>
+				<measured_demand>+317.995 W</measured_demand>
+				<measured_real_power>+317.995 W</measured_real_power>
+				<measured_reactive_power>+104.48 VAr</measured_reactive_power>
 				<meter_power_consumption>+0+0j VA</meter_power_consumption>
-				<measured_voltage_1>+0+0d V</measured_voltage_1>
-				<measured_voltage_2>+0+0d V</measured_voltage_2>
+				<measured_voltage_1>+120.061+119.978d V</measured_voltage_1>
+				<measured_voltage_2>+120.061+119.978d V</measured_voltage_2>
 				<measured_voltage_N>+0+0d V</measured_voltage_N>
 				<measured_real_max_voltage_1_in_interval>+0 V</measured_real_max_voltage_1_in_interval>
 				<measured_real_max_voltage_2_in_interval>+0 V</measured_real_max_voltage_2_in_interval>
@@ -1967,9 +2423,9 @@
 				<measured_avg_real_power_in_interval>+0 W</measured_avg_real_power_in_interval>
 				<measured_avg_reactive_power_in_interval>+0 VAr</measured_avg_reactive_power_in_interval>
 				<measured_stats_interval>+0 s</measured_stats_interval>
-				<measured_current_1>+0+0i A</measured_current_1>
-				<measured_current_2>+0+0i A</measured_current_2>
-				<measured_current_N>+0+0i A</measured_current_N>
+				<measured_current_1>-0.284815+1.36455j A</measured_current_1>
+				<measured_current_2>+0.284815-1.36455j A</measured_current_2>
+				<measured_current_N>-0-0j A</measured_current_N>
 				<customer_interrupted>FALSE</customer_interrupted>
 				<customer_interrupted_secondary>FALSE</customer_interrupted_secondary>
 				<monthly_bill>+0 $</monthly_bill>
@@ -1989,13 +2445,13 @@
 				<third_tier_energy>+0 kWh</third_tier_energy>
 				<bustype>PQ</bustype>
 				<busflags>HASSOURCE</busflags>
-				<maximum_voltage_error>+0 V</maximum_voltage_error>
-				<voltage_1>+0+0d V</voltage_1>
-				<voltage_2>+0+0d V</voltage_2>
+				<maximum_voltage_error>+0.00012 V</maximum_voltage_error>
+				<voltage_1>+120.061+119.978d V</voltage_1>
+				<voltage_2>+120.061+119.978d V</voltage_2>
 				<voltage_N>+0+0d V</voltage_N>
-				<voltage_12>+0+0d V</voltage_12>
-				<voltage_1N>+0+0d V</voltage_1N>
-				<voltage_2N>+0+0d V</voltage_2N>
+				<voltage_12>+240.122+119.978d V</voltage_12>
+				<voltage_1N>+120.061+119.978d V</voltage_1N>
+				<voltage_2N>+120.061+119.978d V</voltage_2N>
 				<prerotated_current_1>+0+0i A</prerotated_current_1>
 				<prerotated_current_2>+0+0i A</prerotated_current_2>
 				<prerotated_current_12>+0+0i A</prerotated_current_12>
@@ -2020,7 +2476,7 @@
 				<shunt_1>+0+0i S</shunt_1>
 				<shunt_2>+0+0i S</shunt_2>
 				<shunt_12>+0+0i S</shunt_12>
-				<house_present>FALSE</house_present>
+				<house_present>TRUE</house_present>
 				<Norton_dynamic>FALSE</Norton_dynamic>
 				<Norton_dynamic_child>FALSE</Norton_dynamic_child>
 				<generator_dynamic>FALSE</generator_dynamic>
@@ -2038,7 +2494,7 @@
 				<service_status>IN_SERVICE</service_status>
 				<service_status_double>-1</service_status_double>
 				<previous_uptime>-1 min</previous_uptime>
-				<current_uptime>-1 min</current_uptime>
+				<current_uptime>+0 min</current_uptime>
 				<behaving_as_swing>FALSE</behaving_as_swing>
 				<frequency_measure_type>NONE</frequency_measure_type>
 				<sfm_Tf>+0.01 s</sfm_Tf>
@@ -2065,29 +2521,29 @@
 				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>house1_service</name>
 				<configuration>triplex_line_config</configuration>
-				<length>+0 ft</length>
+				<length>+1 ft</length>
 				<status>CLOSED</status>
 				<from>secondary_node</from>
 				<to>mr_meter1</to>
-				<power_in>+0+0j VA</power_in>
-				<power_out>+0+0j VA</power_out>
-				<power_out_real>+0 W</power_out_real>
-				<power_losses>+0+0j VA</power_losses>
-				<power_in_A>+0+0j VA</power_in_A>
-				<power_in_B>+0+0j VA</power_in_B>
+				<power_in>+319.658+18.1883d VA</power_in>
+				<power_out>+319.658+18.1883d VA</power_out>
+				<power_out_real>+303.687 W</power_out_real>
+				<power_losses>+0.000401789+17.7656d VA</power_losses>
+				<power_in_A>+159.829+18.1883d VA</power_in_A>
+				<power_in_B>+151.843+49.8892j VA</power_in_B>
 				<power_in_C>+0+0j VA</power_in_C>
-				<power_out_A>+0+0j VA</power_out_A>
-				<power_out_B>+0+0j VA</power_out_B>
+				<power_out_A>+159.829+18.1883d VA</power_out_A>
+				<power_out_B>+151.843+49.8892j VA</power_out_B>
 				<power_out_C>+0+0j VA</power_out_C>
-				<power_losses_A>+0+0j VA</power_losses_A>
-				<power_losses_B>+0+0j VA</power_losses_B>
+				<power_losses_A>+0.000200894+17.7656d VA</power_losses_A>
+				<power_losses_B>+0.000191314+6.12976e-05j VA</power_losses_B>
 				<power_losses_C>+0+0j VA</power_losses_C>
-				<current_out_A>+0+0i A</current_out_A>
-				<current_out_B>+0+0i A</current_out_B>
-				<current_out_C>+0+0i A</current_out_C>
-				<current_in_A>+0+0i A</current_in_A>
-				<current_in_B>+0+0i A</current_in_B>
-				<current_in_C>+0+0i A</current_in_C>
+				<current_out_A>-0.271999+1.30315j A</current_out_A>
+				<current_out_B>+0.271999-1.30315j A</current_out_B>
+				<current_out_C>+2.9292e-11-8.49257e-11j A</current_out_C>
+				<current_in_A>-0.271999+1.30315j A</current_in_A>
+				<current_in_B>+0.271999-1.30315j A</current_in_B>
+				<current_in_C>+2.9292e-11-8.49257e-11j A</current_in_C>
 				<fault_current_in_A>+0+0j A</fault_current_in_A>
 				<fault_current_in_B>+0+0j A</fault_current_in_B>
 				<fault_current_in_C>+0+0j A</fault_current_in_C>
@@ -2098,17 +2554,17 @@
 				<fault_voltage_B>+0+0i A</fault_voltage_B>
 				<fault_voltage_C>+0+0i A</fault_voltage_C>
 				<overloaded_status>FALSE</overloaded_status>
-				<flow_direction>UNKNOWN</flow_direction>
+				<flow_direction>CN|BF|AF</flow_direction>
 				<mean_repair_time>+0 s</mean_repair_time>
-				<continuous_rating_A>+1000 A</continuous_rating_A>
-				<continuous_rating_B>+1000 A</continuous_rating_B>
+				<continuous_rating_A>+202 A</continuous_rating_A>
+				<continuous_rating_B>+202 A</continuous_rating_B>
 				<continuous_rating_C>+1000 A</continuous_rating_C>
-				<emergency_rating_A>+2000 A</emergency_rating_A>
-				<emergency_rating_B>+2000 A</emergency_rating_B>
+				<emergency_rating_A>+212.1 A</emergency_rating_A>
+				<emergency_rating_B>+212.1 A</emergency_rating_B>
 				<emergency_rating_C>+2000 A</emergency_rating_C>
 				<inrush_convergence_value>+0.0001 V</inrush_convergence_value>
-				<triplex_neutral_1_value>+0+0i</triplex_neutral_1_value>
-				<triplex_neutral_2_value>+0+0i</triplex_neutral_2_value>
+				<triplex_neutral_1_value>-0.771485-0.277008j</triplex_neutral_1_value>
+				<triplex_neutral_2_value>-0.771485-0.277008j</triplex_neutral_2_value>
 				<inrush_integration_method_capacitance>UNDEFINED</inrush_integration_method_capacitance>
 				<inrush_integration_method_inductance>UNDEFINED</inrush_integration_method_inductance>
 				<phases>CS</phases>
@@ -2117,33 +2573,34 @@
 			</triplex_line>
 			<triplex_line>
 				<id>27</id>
-				<rank>0</rank>
+				<rank>2</rank>
 				<out_svc>NEVER</out_svc>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>house2_service</name>
 				<configuration>triplex_line_config</configuration>
-				<length>+0 ft</length>
+				<length>+1 ft</length>
 				<status>CLOSED</status>
 				<from>secondary_node</from>
 				<to>mr_meter2</to>
-				<power_in>+0+0j VA</power_in>
-				<power_out>+0+0j VA</power_out>
-				<power_out_real>+0 W</power_out_real>
-				<power_losses>+0+0j VA</power_losses>
-				<power_in_A>+0+0j VA</power_in_A>
-				<power_in_B>+0+0j VA</power_in_B>
+				<power_in>+502.959+18.1883d VA</power_in>
+				<power_out>+502.958+18.1883d VA</power_out>
+				<power_out_real>+477.828 W</power_out_real>
+				<power_losses>+0.000994698+17.7656d VA</power_losses>
+				<power_in_A>+251.48+18.1883d VA</power_in_A>
+				<power_in_B>+238.915+78.4971j VA</power_in_B>
 				<power_in_C>+0+0j VA</power_in_C>
-				<power_out_A>+0+0j VA</power_out_A>
-				<power_out_B>+0+0j VA</power_out_B>
+				<power_out_A>+251.479+18.1883d VA</power_out_A>
+				<power_out_B>+238.914+78.4969j VA</power_out_B>
 				<power_out_C>+0+0j VA</power_out_C>
-				<power_losses_A>+0+0j VA</power_losses_A>
-				<power_losses_B>+0+0j VA</power_losses_B>
+				<power_losses_A>+0.000497349+17.7656d VA</power_losses_A>
+				<power_losses_B>+0.000473632+0.000151753j VA</power_losses_B>
 				<power_losses_C>+0+0j VA</power_losses_C>
-				<current_out_A>+0+0i A</current_out_A>
-				<current_out_B>+0+0i A</current_out_B>
-				<current_out_C>+0+0i A</current_out_C>
-				<current_in_A>+0+0i A</current_in_A>
-				<current_in_B>+0+0i A</current_in_B>
-				<current_in_C>+0+0i A</current_in_C>
+				<current_out_A>-0.427971+2.05041j A</current_out_A>
+				<current_out_B>+0.427971-2.05041j A</current_out_B>
+				<current_out_C>+3.45604e-11-4.5097e-11j A</current_out_C>
+				<current_in_A>-0.427971+2.05041j A</current_in_A>
+				<current_in_B>+0.427971-2.05041j A</current_in_B>
+				<current_in_C>+3.45604e-11-4.5097e-11j A</current_in_C>
 				<fault_current_in_A>+0+0j A</fault_current_in_A>
 				<fault_current_in_B>+0+0j A</fault_current_in_B>
 				<fault_current_in_C>+0+0j A</fault_current_in_C>
@@ -2154,17 +2611,17 @@
 				<fault_voltage_B>+0+0i A</fault_voltage_B>
 				<fault_voltage_C>+0+0i A</fault_voltage_C>
 				<overloaded_status>FALSE</overloaded_status>
-				<flow_direction>UNKNOWN</flow_direction>
+				<flow_direction>CN|BF|AF</flow_direction>
 				<mean_repair_time>+0 s</mean_repair_time>
-				<continuous_rating_A>+1000 A</continuous_rating_A>
-				<continuous_rating_B>+1000 A</continuous_rating_B>
+				<continuous_rating_A>+202 A</continuous_rating_A>
+				<continuous_rating_B>+202 A</continuous_rating_B>
 				<continuous_rating_C>+1000 A</continuous_rating_C>
-				<emergency_rating_A>+2000 A</emergency_rating_A>
-				<emergency_rating_B>+2000 A</emergency_rating_B>
+				<emergency_rating_A>+212.1 A</emergency_rating_A>
+				<emergency_rating_B>+212.1 A</emergency_rating_B>
 				<emergency_rating_C>+2000 A</emergency_rating_C>
 				<inrush_convergence_value>+0.0001 V</inrush_convergence_value>
-				<triplex_neutral_1_value>+0+0i</triplex_neutral_1_value>
-				<triplex_neutral_2_value>+0+0i</triplex_neutral_2_value>
+				<triplex_neutral_1_value>-0.771485-0.277008j</triplex_neutral_1_value>
+				<triplex_neutral_2_value>-0.771485-0.277008j</triplex_neutral_2_value>
 				<inrush_integration_method_capacitance>UNDEFINED</inrush_integration_method_capacitance>
 				<inrush_integration_method_inductance>UNDEFINED</inrush_integration_method_inductance>
 				<phases>CS</phases>
@@ -2173,33 +2630,34 @@
 			</triplex_line>
 			<triplex_line>
 				<id>34</id>
-				<rank>0</rank>
+				<rank>2</rank>
 				<out_svc>NEVER</out_svc>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>house3_service</name>
 				<configuration>triplex_line_config</configuration>
-				<length>+0 ft</length>
+				<length>+1 ft</length>
 				<status>CLOSED</status>
 				<from>secondary_node</from>
 				<to>mr_meter3</to>
-				<power_in>+0+0j VA</power_in>
-				<power_out>+0+0j VA</power_out>
-				<power_out_real>+0 W</power_out_real>
-				<power_losses>+0+0j VA</power_losses>
-				<power_in_A>+0+0j VA</power_in_A>
-				<power_in_B>+0+0j VA</power_in_B>
-				<power_in_C>+0+0j VA</power_in_C>
-				<power_out_A>+0+0j VA</power_out_A>
-				<power_out_B>+0+0j VA</power_out_B>
-				<power_out_C>+0+0j VA</power_out_C>
-				<power_losses_A>+0+0j VA</power_losses_A>
-				<power_losses_B>+0+0j VA</power_losses_B>
+				<power_in>+334.72+18.1883d VA</power_in>
+				<power_out>+334.719+18.1883d VA</power_out>
+				<power_out_real>+317.995 W</power_out_real>
+				<power_losses>+0.000440543+17.7656d VA</power_losses>
+				<power_in_A>+167.36+18.1883d VA</power_in_A>
+				<power_in_B>+158.998+52.2399j VA</power_in_B>
+				<power_in_C>+0-0j VA</power_in_C>
+				<power_out_A>+167.36+18.1883d VA</power_out_A>
+				<power_out_B>+158.998+52.2398j VA</power_out_B>
+				<power_out_C>+0-0j VA</power_out_C>
+				<power_losses_A>+0.000220271+17.7656d VA</power_losses_A>
+				<power_losses_B>+0.000209767+6.721e-05j VA</power_losses_B>
 				<power_losses_C>+0+0j VA</power_losses_C>
-				<current_out_A>+0+0i A</current_out_A>
-				<current_out_B>+0+0i A</current_out_B>
-				<current_out_C>+0+0i A</current_out_C>
-				<current_in_A>+0+0i A</current_in_A>
-				<current_in_B>+0+0i A</current_in_B>
-				<current_in_C>+0+0i A</current_in_C>
+				<current_out_A>-0.284815+1.36455j A</current_out_A>
+				<current_out_B>+0.284815-1.36455j A</current_out_B>
+				<current_out_C>-3.98286e-11+5.26834e-12j A</current_out_C>
+				<current_in_A>-0.284815+1.36455j A</current_in_A>
+				<current_in_B>+0.284815-1.36455j A</current_in_B>
+				<current_in_C>-3.98286e-11+5.26834e-12j A</current_in_C>
 				<fault_current_in_A>+0+0j A</fault_current_in_A>
 				<fault_current_in_B>+0+0j A</fault_current_in_B>
 				<fault_current_in_C>+0+0j A</fault_current_in_C>
@@ -2210,17 +2668,17 @@
 				<fault_voltage_B>+0+0i A</fault_voltage_B>
 				<fault_voltage_C>+0+0i A</fault_voltage_C>
 				<overloaded_status>FALSE</overloaded_status>
-				<flow_direction>UNKNOWN</flow_direction>
+				<flow_direction>CN|BF|AF</flow_direction>
 				<mean_repair_time>+0 s</mean_repair_time>
-				<continuous_rating_A>+1000 A</continuous_rating_A>
-				<continuous_rating_B>+1000 A</continuous_rating_B>
+				<continuous_rating_A>+202 A</continuous_rating_A>
+				<continuous_rating_B>+202 A</continuous_rating_B>
 				<continuous_rating_C>+1000 A</continuous_rating_C>
-				<emergency_rating_A>+2000 A</emergency_rating_A>
-				<emergency_rating_B>+2000 A</emergency_rating_B>
+				<emergency_rating_A>+212.1 A</emergency_rating_A>
+				<emergency_rating_B>+212.1 A</emergency_rating_B>
 				<emergency_rating_C>+2000 A</emergency_rating_C>
 				<inrush_convergence_value>+0.0001 V</inrush_convergence_value>
-				<triplex_neutral_1_value>+0+0i</triplex_neutral_1_value>
-				<triplex_neutral_2_value>+0+0i</triplex_neutral_2_value>
+				<triplex_neutral_1_value>-0.771485-0.277008j</triplex_neutral_1_value>
+				<triplex_neutral_2_value>-0.771485-0.277008j</triplex_neutral_2_value>
 				<inrush_integration_method_capacitance>UNDEFINED</inrush_integration_method_capacitance>
 				<inrush_integration_method_inductance>UNDEFINED</inrush_integration_method_inductance>
 				<phases>CS</phases>
@@ -2308,49 +2766,50 @@
 			<inherits_from>triplex_node</inherits_from>
 			<triplex_load>
 				<id>21</id>
-				<rank>1</rank>
+				<rank>4</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>mr_meter1</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>house1_load</name>
 				<load_class>U</load_class>
 				<load_priority>DISCRETIONARY</load_priority>
 				<constant_power_1>+0+0i VA</constant_power_1>
 				<constant_power_2>+0+0i VA</constant_power_2>
-				<constant_power_12>+0+0i VA</constant_power_12>
+				<constant_power_12>+91.0516+29.9272j VA</constant_power_12>
 				<constant_power_1_real>+0 W</constant_power_1_real>
 				<constant_power_2_real>+0 W</constant_power_2_real>
-				<constant_power_12_real>+0 W</constant_power_12_real>
+				<constant_power_12_real>+91.0516 W</constant_power_12_real>
 				<constant_power_1_reac>+0 VAr</constant_power_1_reac>
 				<constant_power_2_reac>+0 VAr</constant_power_2_reac>
-				<constant_power_12_reac>+0 VAr</constant_power_12_reac>
+				<constant_power_12_reac>+29.9272 VAr</constant_power_12_reac>
 				<constant_current_1>+0+0i A</constant_current_1>
 				<constant_current_2>+0+0i A</constant_current_2>
-				<constant_current_12>+0+0i A</constant_current_12>
+				<constant_current_12>+0.399349+101.805d A</constant_current_12>
 				<constant_current_1_real>+0 A</constant_current_1_real>
 				<constant_current_2_real>+0 A</constant_current_2_real>
-				<constant_current_12_real>+0 A</constant_current_12_real>
+				<constant_current_12_real>-0.0817003 A</constant_current_12_real>
 				<constant_current_1_reac>+0 A</constant_current_1_reac>
 				<constant_current_2_reac>+0 A</constant_current_2_reac>
-				<constant_current_12_reac>+0 A</constant_current_12_reac>
+				<constant_current_12_reac>+0.390902 A</constant_current_12_reac>
 				<constant_impedance_1>+0+0i Ohm</constant_impedance_1>
 				<constant_impedance_2>+0+0i Ohm</constant_impedance_2>
-				<constant_impedance_12>+0+0i Ohm</constant_impedance_12>
+				<constant_impedance_12>+428.197+140.742j Ohm</constant_impedance_12>
 				<constant_impedance_1_real>+0 Ohm</constant_impedance_1_real>
 				<constant_impedance_2_real>+0 Ohm</constant_impedance_2_real>
-				<constant_impedance_12_real>+0 Ohm</constant_impedance_12_real>
+				<constant_impedance_12_real>+428.197 Ohm</constant_impedance_12_real>
 				<constant_impedance_1_reac>+0 Ohm</constant_impedance_1_reac>
 				<constant_impedance_2_reac>+0 Ohm</constant_impedance_2_reac>
-				<constant_impedance_12_reac>+0 Ohm</constant_impedance_12_reac>
-				<measured_voltage_1>+0+0d V</measured_voltage_1>
-				<measured_voltage_2>+0+0d V</measured_voltage_2>
-				<measured_voltage_12>+0+0d V</measured_voltage_12>
-				<indiv_measured_power_1>+0+0i VA</indiv_measured_power_1>
-				<indiv_measured_power_2>+0+0i VA</indiv_measured_power_2>
-				<indiv_measured_power_12>+0+0i VA</indiv_measured_power_12>
-				<measured_power>+0+0i VA</measured_power>
+				<constant_impedance_12_reac>+140.742 Ohm</constant_impedance_12_reac>
+				<measured_voltage_1>+120.061+119.978d V</measured_voltage_1>
+				<measured_voltage_2>+120.061+119.978d V</measured_voltage_2>
+				<measured_voltage_12>+240.122+119.978d V</measured_voltage_12>
+				<indiv_measured_power_1>+159.829+18.1883d VA</indiv_measured_power_1>
+				<indiv_measured_power_2>+159.829+18.1883d VA</indiv_measured_power_2>
+				<indiv_measured_power_12>-0+0j VA</indiv_measured_power_12>
+				<measured_power>+319.658+18.1883d VA</measured_power>
 				<base_power_1>+0 VA</base_power_1>
 				<base_power_2>+0 VA</base_power_2>
-				<base_power_12>+0 VA</base_power_12>
+				<base_power_12>+319.479 VA</base_power_12>
 				<power_pf_1>+1 pu</power_pf_1>
 				<current_pf_1>+1 pu</current_pf_1>
 				<impedance_pf_1>+1 pu</impedance_pf_1>
@@ -2366,23 +2825,24 @@
 				<power_fraction_2>+0 pu</power_fraction_2>
 				<current_fraction_2>+0 pu</current_fraction_2>
 				<impedance_fraction_2>+0 pu</impedance_fraction_2>
-				<power_fraction_12>+1 pu</power_fraction_12>
-				<current_fraction_12>+0 pu</current_fraction_12>
-				<impedance_fraction_12>+0 pu</impedance_fraction_12>
+				<power_fraction_12>+0.3 pu</power_fraction_12>
+				<current_fraction_12>+0.3 pu</current_fraction_12>
+				<impedance_fraction_12>+0.4 pu</impedance_fraction_12>
 				<bustype>PQ</bustype>
 				<busflags>HASSOURCE</busflags>
-				<maximum_voltage_error>+0 V</maximum_voltage_error>
-				<voltage_1>+0+0d V</voltage_1>
-				<voltage_2>+0+0d V</voltage_2>
+				<maximum_voltage_error>+0.00012 V</maximum_voltage_error>
+				<voltage_1>+120.061+119.978d V</voltage_1>
+				<voltage_2>+120.061+119.978d V</voltage_2>
 				<voltage_N>+0+0d V</voltage_N>
-				<voltage_12>+0+0d V</voltage_12>
-				<voltage_1N>+0+0d V</voltage_1N>
-				<voltage_2N>+0+0d V</voltage_2N>
+				<voltage_12>+240.122+119.978d V</voltage_12>
+				<voltage_1N>+120.061+119.978d V</voltage_1N>
+				<voltage_2N>+120.061+119.978d V</voltage_2N>
 				<prerotated_current_1>+0+0i A</prerotated_current_1>
 				<prerotated_current_2>+0+0i A</prerotated_current_2>
 				<prerotated_current_12>+0+0i A</prerotated_current_12>
 				<deltamode_generator_current_12>+0+0j A</deltamode_generator_current_12>
 				<deltamode_PGenTotal>+0+0j</deltamode_PGenTotal>
+				<NR_powerflow_parent>mr_meter1</NR_powerflow_parent>
 				<residential_nominal_current_1>+0+0j A</residential_nominal_current_1>
 				<residential_nominal_current_2>+0+0j A</residential_nominal_current_2>
 				<residential_nominal_current_12>+0+0j A</residential_nominal_current_12>
@@ -2395,13 +2855,13 @@
 				<current_1>+0+0i A</current_1>
 				<current_2>+0+0i A</current_2>
 				<current_N>+0+0i A</current_N>
-				<current_12>+0+0i A</current_12>
+				<current_12>-0.0817003+0.390902i A</current_12>
 				<power_1>+0+0i VA</power_1>
 				<power_2>+0+0i VA</power_2>
-				<power_12>+0+0i VA</power_12>
+				<power_12>+91.0516+29.9272i VA</power_12>
 				<shunt_1>+0+0i S</shunt_1>
 				<shunt_2>+0+0i S</shunt_2>
-				<shunt_12>+0+0i S</shunt_12>
+				<shunt_12>+0.00210767-0.000692759i S</shunt_12>
 				<house_present>FALSE</house_present>
 				<Norton_dynamic>FALSE</Norton_dynamic>
 				<Norton_dynamic_child>FALSE</Norton_dynamic_child>
@@ -2420,7 +2880,8 @@
 				<service_status>IN_SERVICE</service_status>
 				<service_status_double>-1</service_status_double>
 				<previous_uptime>-1 min</previous_uptime>
-				<current_uptime>-1 min</current_uptime>
+				<current_uptime>+0 min</current_uptime>
+				<topological_parent>mr_meter1</topological_parent>
 				<behaving_as_swing>FALSE</behaving_as_swing>
 				<frequency_measure_type>NONE</frequency_measure_type>
 				<sfm_Tf>+0.01 s</sfm_Tf>
@@ -2439,49 +2900,50 @@
 			</triplex_load>
 			<triplex_load>
 				<id>28</id>
-				<rank>1</rank>
+				<rank>4</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>mr_meter2</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>house2_load</name>
 				<load_class>U</load_class>
 				<load_priority>DISCRETIONARY</load_priority>
 				<constant_power_1>+0+0i VA</constant_power_1>
 				<constant_power_2>+0+0i VA</constant_power_2>
-				<constant_power_12>+0+0i VA</constant_power_12>
+				<constant_power_12>+143.263+47.0883j VA</constant_power_12>
 				<constant_power_1_real>+0 W</constant_power_1_real>
 				<constant_power_2_real>+0 W</constant_power_2_real>
-				<constant_power_12_real>+0 W</constant_power_12_real>
+				<constant_power_12_real>+143.263 W</constant_power_12_real>
 				<constant_power_1_reac>+0 VAr</constant_power_1_reac>
 				<constant_power_2_reac>+0 VAr</constant_power_2_reac>
-				<constant_power_12_reac>+0 VAr</constant_power_12_reac>
+				<constant_power_12_reac>+47.0883 VAr</constant_power_12_reac>
 				<constant_current_1>+0+0i A</constant_current_1>
 				<constant_current_2>+0+0i A</constant_current_2>
-				<constant_current_12>+0+0i A</constant_current_12>
+				<constant_current_12>+0.628347+101.805d A</constant_current_12>
 				<constant_current_1_real>+0 A</constant_current_1_real>
 				<constant_current_2_real>+0 A</constant_current_2_real>
-				<constant_current_12_real>+0 A</constant_current_12_real>
+				<constant_current_12_real>-0.128549 A</constant_current_12_real>
 				<constant_current_1_reac>+0 A</constant_current_1_reac>
 				<constant_current_2_reac>+0 A</constant_current_2_reac>
-				<constant_current_12_reac>+0 A</constant_current_12_reac>
+				<constant_current_12_reac>+0.615056 A</constant_current_12_reac>
 				<constant_impedance_1>+0+0i Ohm</constant_impedance_1>
 				<constant_impedance_2>+0+0i Ohm</constant_impedance_2>
-				<constant_impedance_12>+0+0i Ohm</constant_impedance_12>
+				<constant_impedance_12>+272.143+89.449j Ohm</constant_impedance_12>
 				<constant_impedance_1_real>+0 Ohm</constant_impedance_1_real>
 				<constant_impedance_2_real>+0 Ohm</constant_impedance_2_real>
-				<constant_impedance_12_real>+0 Ohm</constant_impedance_12_real>
+				<constant_impedance_12_real>+272.143 Ohm</constant_impedance_12_real>
 				<constant_impedance_1_reac>+0 Ohm</constant_impedance_1_reac>
 				<constant_impedance_2_reac>+0 Ohm</constant_impedance_2_reac>
-				<constant_impedance_12_reac>+0 Ohm</constant_impedance_12_reac>
-				<measured_voltage_1>+0+0d V</measured_voltage_1>
-				<measured_voltage_2>+0+0d V</measured_voltage_2>
-				<measured_voltage_12>+0+0d V</measured_voltage_12>
-				<indiv_measured_power_1>+0+0i VA</indiv_measured_power_1>
-				<indiv_measured_power_2>+0+0i VA</indiv_measured_power_2>
-				<indiv_measured_power_12>+0+0i VA</indiv_measured_power_12>
-				<measured_power>+0+0i VA</measured_power>
+				<constant_impedance_12_reac>+89.449 Ohm</constant_impedance_12_reac>
+				<measured_voltage_1>+120.061+119.978d V</measured_voltage_1>
+				<measured_voltage_2>+120.061+119.978d V</measured_voltage_2>
+				<measured_voltage_12>+240.122+119.978d V</measured_voltage_12>
+				<indiv_measured_power_1>+251.479+18.1883d VA</indiv_measured_power_1>
+				<indiv_measured_power_2>+251.479+18.1883d VA</indiv_measured_power_2>
+				<indiv_measured_power_12>-0+0j VA</indiv_measured_power_12>
+				<measured_power>+502.958+18.1883d VA</measured_power>
 				<base_power_1>+0 VA</base_power_1>
 				<base_power_2>+0 VA</base_power_2>
-				<base_power_12>+0 VA</base_power_12>
+				<base_power_12>+502.677 VA</base_power_12>
 				<power_pf_1>+1 pu</power_pf_1>
 				<current_pf_1>+1 pu</current_pf_1>
 				<impedance_pf_1>+1 pu</impedance_pf_1>
@@ -2497,23 +2959,24 @@
 				<power_fraction_2>+0 pu</power_fraction_2>
 				<current_fraction_2>+0 pu</current_fraction_2>
 				<impedance_fraction_2>+0 pu</impedance_fraction_2>
-				<power_fraction_12>+1 pu</power_fraction_12>
-				<current_fraction_12>+0 pu</current_fraction_12>
-				<impedance_fraction_12>+0 pu</impedance_fraction_12>
+				<power_fraction_12>+0.3 pu</power_fraction_12>
+				<current_fraction_12>+0.3 pu</current_fraction_12>
+				<impedance_fraction_12>+0.4 pu</impedance_fraction_12>
 				<bustype>PQ</bustype>
 				<busflags>HASSOURCE</busflags>
-				<maximum_voltage_error>+0 V</maximum_voltage_error>
-				<voltage_1>+0+0d V</voltage_1>
-				<voltage_2>+0+0d V</voltage_2>
+				<maximum_voltage_error>+0.00012 V</maximum_voltage_error>
+				<voltage_1>+120.061+119.978d V</voltage_1>
+				<voltage_2>+120.061+119.978d V</voltage_2>
 				<voltage_N>+0+0d V</voltage_N>
-				<voltage_12>+0+0d V</voltage_12>
-				<voltage_1N>+0+0d V</voltage_1N>
-				<voltage_2N>+0+0d V</voltage_2N>
+				<voltage_12>+240.122+119.978d V</voltage_12>
+				<voltage_1N>+120.061+119.978d V</voltage_1N>
+				<voltage_2N>+120.061+119.978d V</voltage_2N>
 				<prerotated_current_1>+0+0i A</prerotated_current_1>
 				<prerotated_current_2>+0+0i A</prerotated_current_2>
 				<prerotated_current_12>+0+0i A</prerotated_current_12>
 				<deltamode_generator_current_12>+0+0j A</deltamode_generator_current_12>
 				<deltamode_PGenTotal>+0+0j</deltamode_PGenTotal>
+				<NR_powerflow_parent>mr_meter2</NR_powerflow_parent>
 				<residential_nominal_current_1>+0+0j A</residential_nominal_current_1>
 				<residential_nominal_current_2>+0+0j A</residential_nominal_current_2>
 				<residential_nominal_current_12>+0+0j A</residential_nominal_current_12>
@@ -2526,13 +2989,13 @@
 				<current_1>+0+0i A</current_1>
 				<current_2>+0+0i A</current_2>
 				<current_N>+0+0i A</current_N>
-				<current_12>+0+0i A</current_12>
+				<current_12>-0.128549+0.615056i A</current_12>
 				<power_1>+0+0i VA</power_1>
 				<power_2>+0+0i VA</power_2>
-				<power_12>+0+0i VA</power_12>
+				<power_12>+143.263+47.0883i VA</power_12>
 				<shunt_1>+0+0i S</shunt_1>
 				<shunt_2>+0+0i S</shunt_2>
-				<shunt_12>+0+0i S</shunt_12>
+				<shunt_12>+0.00331627-0.00109001i S</shunt_12>
 				<house_present>FALSE</house_present>
 				<Norton_dynamic>FALSE</Norton_dynamic>
 				<Norton_dynamic_child>FALSE</Norton_dynamic_child>
@@ -2551,7 +3014,8 @@
 				<service_status>IN_SERVICE</service_status>
 				<service_status_double>-1</service_status_double>
 				<previous_uptime>-1 min</previous_uptime>
-				<current_uptime>-1 min</current_uptime>
+				<current_uptime>+0 min</current_uptime>
+				<topological_parent>mr_meter2</topological_parent>
 				<behaving_as_swing>FALSE</behaving_as_swing>
 				<frequency_measure_type>NONE</frequency_measure_type>
 				<sfm_Tf>+0.01 s</sfm_Tf>
@@ -2570,49 +3034,50 @@
 			</triplex_load>
 			<triplex_load>
 				<id>35</id>
-				<rank>1</rank>
+				<rank>4</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>mr_meter3</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>house3_load</name>
 				<load_class>U</load_class>
 				<load_priority>DISCRETIONARY</load_priority>
 				<constant_power_1>+0+0i VA</constant_power_1>
 				<constant_power_2>+0+0i VA</constant_power_2>
-				<constant_power_12>+0+0i VA</constant_power_12>
+				<constant_power_12>+95.3416+31.3373j VA</constant_power_12>
 				<constant_power_1_real>+0 W</constant_power_1_real>
 				<constant_power_2_real>+0 W</constant_power_2_real>
-				<constant_power_12_real>+0 W</constant_power_12_real>
+				<constant_power_12_real>+95.3416 W</constant_power_12_real>
 				<constant_power_1_reac>+0 VAr</constant_power_1_reac>
 				<constant_power_2_reac>+0 VAr</constant_power_2_reac>
-				<constant_power_12_reac>+0 VAr</constant_power_12_reac>
+				<constant_power_12_reac>+31.3373 VAr</constant_power_12_reac>
 				<constant_current_1>+0+0i A</constant_current_1>
 				<constant_current_2>+0+0i A</constant_current_2>
-				<constant_current_12>+0+0i A</constant_current_12>
+				<constant_current_12>+0.418165+101.805d A</constant_current_12>
 				<constant_current_1_real>+0 A</constant_current_1_real>
 				<constant_current_2_real>+0 A</constant_current_2_real>
-				<constant_current_12_real>+0 A</constant_current_12_real>
+				<constant_current_12_real>-0.0855497 A</constant_current_12_real>
 				<constant_current_1_reac>+0 A</constant_current_1_reac>
 				<constant_current_2_reac>+0 A</constant_current_2_reac>
-				<constant_current_12_reac>+0 A</constant_current_12_reac>
+				<constant_current_12_reac>+0.40932 A</constant_current_12_reac>
 				<constant_impedance_1>+0+0i Ohm</constant_impedance_1>
 				<constant_impedance_2>+0+0i Ohm</constant_impedance_2>
-				<constant_impedance_12>+0+0i Ohm</constant_impedance_12>
+				<constant_impedance_12>+408.93+134.409j Ohm</constant_impedance_12>
 				<constant_impedance_1_real>+0 Ohm</constant_impedance_1_real>
 				<constant_impedance_2_real>+0 Ohm</constant_impedance_2_real>
-				<constant_impedance_12_real>+0 Ohm</constant_impedance_12_real>
+				<constant_impedance_12_real>+408.93 Ohm</constant_impedance_12_real>
 				<constant_impedance_1_reac>+0 Ohm</constant_impedance_1_reac>
 				<constant_impedance_2_reac>+0 Ohm</constant_impedance_2_reac>
-				<constant_impedance_12_reac>+0 Ohm</constant_impedance_12_reac>
-				<measured_voltage_1>+0+0d V</measured_voltage_1>
-				<measured_voltage_2>+0+0d V</measured_voltage_2>
-				<measured_voltage_12>+0+0d V</measured_voltage_12>
-				<indiv_measured_power_1>+0+0i VA</indiv_measured_power_1>
-				<indiv_measured_power_2>+0+0i VA</indiv_measured_power_2>
-				<indiv_measured_power_12>+0+0i VA</indiv_measured_power_12>
-				<measured_power>+0+0i VA</measured_power>
+				<constant_impedance_12_reac>+134.409 Ohm</constant_impedance_12_reac>
+				<measured_voltage_1>+120.061+119.978d V</measured_voltage_1>
+				<measured_voltage_2>+120.061+119.978d V</measured_voltage_2>
+				<measured_voltage_12>+240.122+119.978d V</measured_voltage_12>
+				<indiv_measured_power_1>+167.36+18.1883d VA</indiv_measured_power_1>
+				<indiv_measured_power_2>+167.36+18.1883d VA</indiv_measured_power_2>
+				<indiv_measured_power_12>-0+0j VA</indiv_measured_power_12>
+				<measured_power>+334.719+18.1883d VA</measured_power>
 				<base_power_1>+0 VA</base_power_1>
 				<base_power_2>+0 VA</base_power_2>
-				<base_power_12>+0 VA</base_power_12>
+				<base_power_12>+334.532 VA</base_power_12>
 				<power_pf_1>+1 pu</power_pf_1>
 				<current_pf_1>+1 pu</current_pf_1>
 				<impedance_pf_1>+1 pu</impedance_pf_1>
@@ -2628,23 +3093,24 @@
 				<power_fraction_2>+0 pu</power_fraction_2>
 				<current_fraction_2>+0 pu</current_fraction_2>
 				<impedance_fraction_2>+0 pu</impedance_fraction_2>
-				<power_fraction_12>+1 pu</power_fraction_12>
-				<current_fraction_12>+0 pu</current_fraction_12>
-				<impedance_fraction_12>+0 pu</impedance_fraction_12>
+				<power_fraction_12>+0.3 pu</power_fraction_12>
+				<current_fraction_12>+0.3 pu</current_fraction_12>
+				<impedance_fraction_12>+0.4 pu</impedance_fraction_12>
 				<bustype>PQ</bustype>
 				<busflags>HASSOURCE</busflags>
-				<maximum_voltage_error>+0 V</maximum_voltage_error>
-				<voltage_1>+0+0d V</voltage_1>
-				<voltage_2>+0+0d V</voltage_2>
+				<maximum_voltage_error>+0.00012 V</maximum_voltage_error>
+				<voltage_1>+120.061+119.978d V</voltage_1>
+				<voltage_2>+120.061+119.978d V</voltage_2>
 				<voltage_N>+0+0d V</voltage_N>
-				<voltage_12>+0+0d V</voltage_12>
-				<voltage_1N>+0+0d V</voltage_1N>
-				<voltage_2N>+0+0d V</voltage_2N>
+				<voltage_12>+240.122+119.978d V</voltage_12>
+				<voltage_1N>+120.061+119.978d V</voltage_1N>
+				<voltage_2N>+120.061+119.978d V</voltage_2N>
 				<prerotated_current_1>+0+0i A</prerotated_current_1>
 				<prerotated_current_2>+0+0i A</prerotated_current_2>
 				<prerotated_current_12>+0+0i A</prerotated_current_12>
 				<deltamode_generator_current_12>+0+0j A</deltamode_generator_current_12>
 				<deltamode_PGenTotal>+0+0j</deltamode_PGenTotal>
+				<NR_powerflow_parent>mr_meter3</NR_powerflow_parent>
 				<residential_nominal_current_1>+0+0j A</residential_nominal_current_1>
 				<residential_nominal_current_2>+0+0j A</residential_nominal_current_2>
 				<residential_nominal_current_12>+0+0j A</residential_nominal_current_12>
@@ -2657,13 +3123,13 @@
 				<current_1>+0+0i A</current_1>
 				<current_2>+0+0i A</current_2>
 				<current_N>+0+0i A</current_N>
-				<current_12>+0+0i A</current_12>
+				<current_12>-0.0855497+0.40932i A</current_12>
 				<power_1>+0+0i VA</power_1>
 				<power_2>+0+0i VA</power_2>
-				<power_12>+0+0i VA</power_12>
+				<power_12>+95.3416+31.3373i VA</power_12>
 				<shunt_1>+0+0i S</shunt_1>
 				<shunt_2>+0+0i S</shunt_2>
-				<shunt_12>+0+0i S</shunt_12>
+				<shunt_12>+0.00220698-0.0007254i S</shunt_12>
 				<house_present>FALSE</house_present>
 				<Norton_dynamic>FALSE</Norton_dynamic>
 				<Norton_dynamic_child>FALSE</Norton_dynamic_child>
@@ -2682,7 +3148,8 @@
 				<service_status>IN_SERVICE</service_status>
 				<service_status_double>-1</service_status_double>
 				<previous_uptime>-1 min</previous_uptime>
-				<current_uptime>-1 min</current_uptime>
+				<current_uptime>+0 min</current_uptime>
+				<topological_parent>mr_meter3</topological_parent>
 				<behaving_as_swing>FALSE</behaving_as_swing>
 				<frequency_measure_type>NONE</frequency_measure_type>
 				<sfm_Tf>+0.01 s</sfm_Tf>
@@ -2757,25 +3224,26 @@
 				<rank>2</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>mr_meter1</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>house1</name>
-				<floor_area>+0 sf</floor_area>
-				<gross_wall_area>+0 sf</gross_wall_area>
-				<ceiling_height>+0 ft</ceiling_height>
-				<aspect_ratio>+0</aspect_ratio>
-				<envelope_UA>+0 Btu/degF*h</envelope_UA>
-				<window_wall_ratio>+0</window_wall_ratio>
-				<number_of_doors>+0</number_of_doors>
-				<exterior_wall_fraction>+0</exterior_wall_fraction>
-				<interior_exterior_wall_ratio>+0</interior_exterior_wall_ratio>
-				<exterior_ceiling_fraction>+0</exterior_ceiling_fraction>
-				<exterior_floor_fraction>+0</exterior_floor_fraction>
-				<window_shading>+0</window_shading>
-				<window_exterior_transmission_coefficient>+0</window_exterior_transmission_coefficient>
-				<solar_heatgain_factor>+0</solar_heatgain_factor>
-				<airchange_per_hour>-1 unit/h</airchange_per_hour>
-				<airchange_UA>+0 Btu/degF*h</airchange_UA>
-				<UA>-1 Btu/degF*h</UA>
-				<internal_gain>+0 Btu/h</internal_gain>
+				<floor_area>+2500 sf</floor_area>
+				<gross_wall_area>+1632.99 sf</gross_wall_area>
+				<ceiling_height>+8 ft</ceiling_height>
+				<aspect_ratio>+1.5</aspect_ratio>
+				<envelope_UA>+396.645 Btu/degF*h</envelope_UA>
+				<window_wall_ratio>+0.15</window_wall_ratio>
+				<number_of_doors>+4</number_of_doors>
+				<exterior_wall_fraction>+1</exterior_wall_fraction>
+				<interior_exterior_wall_ratio>+1.5</interior_exterior_wall_ratio>
+				<exterior_ceiling_fraction>+1</exterior_ceiling_fraction>
+				<exterior_floor_fraction>+1</exterior_floor_fraction>
+				<window_shading>+0.67</window_shading>
+				<window_exterior_transmission_coefficient>+0.6</window_exterior_transmission_coefficient>
+				<solar_heatgain_factor>+98.4695</solar_heatgain_factor>
+				<airchange_per_hour>+0.5 unit/h</airchange_per_hour>
+				<airchange_UA>+176.547 Btu/degF*h</airchange_UA>
+				<UA>+573.192 Btu/degF*h</UA>
+				<internal_gain>+158.4 Btu/h</internal_gain>
 				<solar_gain>+0 Btu/h</solar_gain>
 				<incident_solar_radiation>+0 Btu/h*sf</incident_solar_radiation>
 				<heat_cool_gain>+0 Btu/h</heat_cool_gain>
@@ -2795,16 +3263,16 @@
 				<cooling_cap_curve>DEFAULT</cooling_cap_curve>
 				<use_latent_heat>TRUE</use_latent_heat>
 				<include_fan_heatgain>TRUE</include_fan_heatgain>
-				<thermostat_deadband>+0 degF</thermostat_deadband>
+				<thermostat_deadband>+2 degF</thermostat_deadband>
 				<dlc_offset>+0 degF</dlc_offset>
-				<thermostat_cycle_time>0</thermostat_cycle_time>
+				<thermostat_cycle_time>120</thermostat_cycle_time>
 				<thermostat_off_cycle_time>-1</thermostat_off_cycle_time>
 				<thermostat_on_cycle_time>-1</thermostat_on_cycle_time>
 				<thermostat_last_cycle_time>INIT</thermostat_last_cycle_time>
-				<heating_setpoint>+0 degF</heating_setpoint>
-				<cooling_setpoint>+0 degF</cooling_setpoint>
-				<design_heating_setpoint>+0 degF</design_heating_setpoint>
-				<design_cooling_setpoint>+0 degF</design_cooling_setpoint>
+				<heating_setpoint>+70 degF</heating_setpoint>
+				<cooling_setpoint>+75 degF</cooling_setpoint>
+				<design_heating_setpoint>+70 degF</design_heating_setpoint>
+				<design_cooling_setpoint>+75 degF</design_cooling_setpoint>
 				<over_sizing_factor>+0</over_sizing_factor>
 				<simulate_window_openings>FALSE</simulate_window_openings>
 				<is_window_open>+0</is_window_open>
@@ -2816,21 +3284,21 @@
 				<window_temperature_delta>+5</window_temperature_delta>
 				<design_heating_capacity>+0 Btu/h</design_heating_capacity>
 				<design_cooling_capacity>+0 Btu/h</design_cooling_capacity>
-				<cooling_design_temperature>+0 degF</cooling_design_temperature>
+				<cooling_design_temperature>+95 degF</cooling_design_temperature>
 				<heating_design_temperature>+0 degF</heating_design_temperature>
-				<design_peak_solar>+0 Btu/h*sf</design_peak_solar>
-				<design_internal_gains>+0 Btu/h</design_internal_gains>
+				<design_peak_solar>+195 Btu/h*sf</design_peak_solar>
+				<design_internal_gains>+5306.89 Btu/h</design_internal_gains>
 				<air_heat_fraction>+0 pu</air_heat_fraction>
-				<mass_solar_gain_fraction>+0 pu</mass_solar_gain_fraction>
-				<mass_internal_gain_fraction>+0 pu</mass_internal_gain_fraction>
+				<mass_solar_gain_fraction>+0.5 pu</mass_solar_gain_fraction>
+				<mass_internal_gain_fraction>+0.5 pu</mass_internal_gain_fraction>
 				<auxiliary_heat_capacity>+0 Btu/h</auxiliary_heat_capacity>
-				<aux_heat_deadband>+0 degF</aux_heat_deadband>
-				<aux_heat_temperature_lockout>+0 degF</aux_heat_temperature_lockout>
-				<aux_heat_time_delay>+0 s</aux_heat_time_delay>
+				<aux_heat_deadband>+2 degF</aux_heat_deadband>
+				<aux_heat_temperature_lockout>+10 degF</aux_heat_temperature_lockout>
+				<aux_heat_time_delay>+300 s</aux_heat_time_delay>
 				<cooling_supply_air_temp>+50 degF</cooling_supply_air_temp>
 				<heating_supply_air_temp>+150 degF</heating_supply_air_temp>
-				<duct_pressure_drop>+0 inH2O</duct_pressure_drop>
-				<fan_design_power>-1 W</fan_design_power>
+				<duct_pressure_drop>+0.5 inH2O</duct_pressure_drop>
+				<fan_design_power>+0 W</fan_design_power>
 				<fan_low_power_fraction>+0 pu</fan_low_power_fraction>
 				<fan_power>+0 kW</fan_power>
 				<fan_design_airflow>+0 cfm</fan_design_airflow>
@@ -2840,21 +3308,21 @@
 				<fan_power_factor>+0.96 pu</fan_power_factor>
 				<heating_demand>+0 kW</heating_demand>
 				<cooling_demand>+0 kW</cooling_demand>
-				<heating_COP>+0 pu</heating_COP>
-				<cooling_COP>+0 pu</cooling_COP>
+				<heating_COP>+2.5 pu</heating_COP>
+				<cooling_COP>+3.5 pu</cooling_COP>
 				<air_temperature>+72 degF</air_temperature>
-				<outdoor_temperature>+0 degF</outdoor_temperature>
-				<outdoor_rh>+0 %</outdoor_rh>
-				<mass_heat_capacity>+0 Btu/degF</mass_heat_capacity>
-				<mass_heat_coeff>+0 Btu/degF*h</mass_heat_coeff>
+				<outdoor_temperature>+74 degF</outdoor_temperature>
+				<outdoor_rh>+7500 %</outdoor_rh>
+				<mass_heat_capacity>+4293.81 Btu/degF</mass_heat_capacity>
+				<mass_heat_coeff>+9138.92 Btu/degF*h</mass_heat_coeff>
 				<mass_temperature>+72 degF</mass_temperature>
-				<air_volume>+0 cf</air_volume>
-				<air_mass>+0 lb</air_mass>
-				<air_heat_capacity>+0 Btu/degF</air_heat_capacity>
-				<latent_load_fraction>+0 pu</latent_load_fraction>
-				<total_thermal_mass_per_floor_area>+0 Btu/degF*sf</total_thermal_mass_per_floor_area>
-				<interior_surface_heat_transfer_coeff>+0 Btu/h*degF*sf</interior_surface_heat_transfer_coeff>
-				<number_of_stories>+0</number_of_stories>
+				<air_volume>+20000 cf</air_volume>
+				<air_mass>+1470 lb</air_mass>
+				<air_heat_capacity>+1059.28 Btu/degF</air_heat_capacity>
+				<latent_load_fraction>+0.3 pu</latent_load_fraction>
+				<total_thermal_mass_per_floor_area>+2 Btu/degF*sf</total_thermal_mass_per_floor_area>
+				<interior_surface_heat_transfer_coeff>+1.46 Btu/h*degF*sf</interior_surface_heat_transfer_coeff>
+				<number_of_stories>+1</number_of_stories>
 				<is_AUX_on>+0</is_AUX_on>
 				<is_HEAT_on>+0</is_HEAT_on>
 				<is_COOL_on>+0</is_COOL_on>
@@ -2863,12 +3331,12 @@
 				<thermostat_mode>AUTO</thermostat_mode>
 				<system_type>NONE</system_type>
 				<auxiliary_strategy>NONE</auxiliary_strategy>
-				<system_mode>UNKNOWN</system_mode>
-				<last_system_mode>UNKNOWN</last_system_mode>
+				<system_mode>OFF</system_mode>
+				<last_system_mode>OFF</last_system_mode>
 				<heating_system_type>NONE</heating_system_type>
 				<cooling_system_type>NONE</cooling_system_type>
 				<auxiliary_system_type>NONE</auxiliary_system_type>
-				<fan_type>0</fan_type>
+				<fan_type>ONE_SPEED</fan_type>
 				<thermal_integrity_level>UNKNOWN</thermal_integrity_level>
 				<glass_type>LOW_E_GLASS</glass_type>
 				<window_frame>THERMAL_BREAK</window_frame>
@@ -2876,36 +3344,36 @@
 				<glazing_layers>TWO</glazing_layers>
 				<motor_model>NONE</motor_model>
 				<motor_efficiency>AVERAGE</motor_efficiency>
-				<last_mode_timer>0</last_mode_timer>
+				<last_mode_timer>21600</last_mode_timer>
 				<hvac_motor_efficiency>+1 unit</hvac_motor_efficiency>
 				<hvac_motor_loss_power_factor>+0.125 unit</hvac_motor_loss_power_factor>
-				<Rroof>+0 degF*sf*h/Btu</Rroof>
-				<Rwall>+0 degF*sf*h/Btu</Rwall>
-				<Rfloor>+0 degF*sf*h/Btu</Rfloor>
-				<Rwindows>+0 degF*sf*h/Btu</Rwindows>
-				<Rdoors>+0 degF*sf*h/Btu</Rdoors>
-				<hvac_breaker_rating>+0 A</hvac_breaker_rating>
+				<Rroof>+30 degF*sf*h/Btu</Rroof>
+				<Rwall>+19 degF*sf*h/Btu</Rwall>
+				<Rfloor>+22 degF*sf*h/Btu</Rfloor>
+				<Rwindows>+2.12766 degF*sf*h/Btu</Rwindows>
+				<Rdoors>+5 degF*sf*h/Btu</Rdoors>
+				<hvac_breaker_rating>+200 A</hvac_breaker_rating>
 				<hvac_power_factor>+0 unit</hvac_power_factor>
 				<external_motor_attached>FALSE</external_motor_attached>
 				<hvac_load>+0 kW</hvac_load>
 				<last_heating_load>+0 kW</last_heating_load>
 				<last_cooling_load>+0 kW</last_cooling_load>
-				<hvac_power>+0+0i kVA</hvac_power>
+				<hvac_power>+0+0j kVA</hvac_power>
 				<total_load>+0 kVA</total_load>
 				<panel>power_factor: 0.000000; power.Re(): 0.000000</panel>
 				<panel.energy>+0+0i kVAh</panel.energy>
-				<panel.power>+0+0i kVA</panel.power>
+				<panel.power>+0+0j kVA</panel.power>
 				<panel.peak_demand>+0+0i kVA</panel.peak_demand>
-				<panel.heatgain>+0 Btu/h</panel.heatgain>
+				<panel.heatgain>+158.4 Btu/h</panel.heatgain>
 				<panel.cumulative_heatgain>+0 Btu</panel.cumulative_heatgain>
 				<panel.heatgain_fraction>+0 pu</panel.heatgain_fraction>
 				<panel.current_fraction>+0 pu</panel.current_fraction>
 				<panel.impedance_fraction>+0 pu</panel.impedance_fraction>
 				<panel.power_fraction>+0 pu</panel.power_fraction>
 				<panel.power_factor>+0</panel.power_factor>
-				<panel.constant_power>+0+0i kVA</panel.constant_power>
-				<panel.constant_current>+0+0i kVA</panel.constant_current>
-				<panel.constant_admittance>+0+0i kVA</panel.constant_admittance>
+				<panel.constant_power>+0+0j kVA</panel.constant_power>
+				<panel.constant_current>+0+0j kVA</panel.constant_current>
+				<panel.constant_admittance>+0+0j kVA</panel.constant_admittance>
 				<panel.voltage_factor>+0 pu</panel.voltage_factor>
 				<panel.breaker_amps>+0 A</panel.breaker_amps>
 				<design_internal_gain_density>+0.6 W/sf</design_internal_gain_density>
@@ -2915,33 +3383,33 @@
 				<hvac_last_off>INIT</hvac_last_off>
 				<hvac_period_length>+0 s</hvac_period_length>
 				<hvac_duty_cycle>+0</hvac_duty_cycle>
-				<a>+0</a>
-				<b>+0</b>
-				<c>+0</c>
-				<d>+0</d>
-				<c1>+0</c1>
-				<c2>+0</c2>
-				<A3>+0</A3>
-				<A4>+0</A4>
-				<k1>+0</k1>
-				<k2>+0</k2>
-				<r1>+0</r1>
-				<r2>+0</r2>
-				<Teq>+0</Teq>
-				<Tevent>+0</Tevent>
-				<Qi>+0</Qi>
-				<Qa>+0</Qa>
-				<Qm>+0</Qm>
+				<a>+497.691</a>
+				<b>+5622.4</b>
+				<c>+573.192</c>
+				<d>+42574.6</d>
+				<c1>-9.16858</c1>
+				<c2>+8.62747</c2>
+				<A3>+1.05079</A3>
+				<A4>-0.234774</A4>
+				<k1>-2.19315</k1>
+				<k2>-0.0832005</k2>
+				<r1>-0.102885</r1>
+				<r2>-11.1941</r2>
+				<Teq>+74.2763</Teq>
+				<Tevent>+95</Tevent>
+				<Qi>+158.4</Qi>
+				<Qa>+79.2</Qa>
+				<Qm>+79.2</Qm>
 				<Qh>+0</Qh>
 				<Qlatent>+0</Qlatent>
-				<dTair>+0</dTair>
+				<dTair>+1.157</dTair>
 				<adj_cooling_cap>+0</adj_cooling_cap>
 				<adj_heating_cap>+0</adj_heating_cap>
-				<adj_cooling_cop>+0</adj_cooling_cop>
-				<adj_heating_cop>+0</adj_heating_cop>
-				<voltage_12>+240+0j</voltage_12>
-				<voltage_1N>+120+0j</voltage_1N>
-				<voltage_2N>+120+0j</voltage_2N>
+				<adj_cooling_cop>+4.5107</adj_cooling_cop>
+				<adj_heating_cop>+3.03571</adj_heating_cop>
+				<voltage_12>+240+120d</voltage_12>
+				<voltage_1N>+120+120d</voltage_1N>
+				<voltage_2N>+120+120d</voltage_2N>
 				<external_pf_mode>NONE</external_pf_mode>
 				<external_v1N>+0+0j</external_v1N>
 				<external_v2N>+0+0j</external_v2N>
@@ -2949,9 +3417,9 @@
 				<thermostat_control>FULL</thermostat_control>
 				<dump_house_initialization_parameters>FALSE</dump_house_initialization_parameters>
 				<shape>type: unknown</shape>
-				<load>impedance_fraction: 0.200000; power_fraction: 0.800000; power_factor: 0.000000; power.Re(): 0.000000</load>
+				<load>impedance_fraction: 0.200000; power_fraction: 0.800000; power_factor: 0.970000; power.Re(): 0.000000</load>
 				<energy>+0+0i kVAh</energy>
-				<power>+0+0i kVA</power>
+				<power>+0+0j kVA</power>
 				<peak_demand>+0+0i kVA</peak_demand>
 				<heatgain>+0 Btu/h</heatgain>
 				<cumulative_heatgain>+0 Btu</cumulative_heatgain>
@@ -2959,13 +3427,13 @@
 				<current_fraction>+0 pu</current_fraction>
 				<impedance_fraction>+0.2 pu</impedance_fraction>
 				<power_fraction>+0.8 pu</power_fraction>
-				<power_factor>+0</power_factor>
-				<constant_power>+0+0i kVA</constant_power>
-				<constant_current>+0+0i kVA</constant_current>
-				<constant_admittance>+0+0i kVA</constant_admittance>
-				<voltage_factor>+0 pu</voltage_factor>
-				<breaker_amps>+0 A</breaker_amps>
-				<configuration>IS110|IS110</configuration>
+				<power_factor>+0.97</power_factor>
+				<constant_power>+0+0j kVA</constant_power>
+				<constant_current>+0+0j kVA</constant_current>
+				<constant_admittance>+0+0j kVA</constant_admittance>
+				<voltage_factor>+1 pu</voltage_factor>
+				<breaker_amps>+200 A</breaker_amps>
+				<configuration>IS220</configuration>
 				<override>NORMAL</override>
 				<power_state>OFF</power_state>
 			</house>
@@ -2974,25 +3442,26 @@
 				<rank>2</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>mr_meter2</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>house2</name>
-				<floor_area>+0 sf</floor_area>
-				<gross_wall_area>+0 sf</gross_wall_area>
-				<ceiling_height>+0 ft</ceiling_height>
-				<aspect_ratio>+0</aspect_ratio>
-				<envelope_UA>+0 Btu/degF*h</envelope_UA>
-				<window_wall_ratio>+0</window_wall_ratio>
-				<number_of_doors>+0</number_of_doors>
-				<exterior_wall_fraction>+0</exterior_wall_fraction>
-				<interior_exterior_wall_ratio>+0</interior_exterior_wall_ratio>
-				<exterior_ceiling_fraction>+0</exterior_ceiling_fraction>
-				<exterior_floor_fraction>+0</exterior_floor_fraction>
-				<window_shading>+0</window_shading>
-				<window_exterior_transmission_coefficient>+0</window_exterior_transmission_coefficient>
-				<solar_heatgain_factor>+0</solar_heatgain_factor>
-				<airchange_per_hour>-1 unit/h</airchange_per_hour>
-				<airchange_UA>+0 Btu/degF*h</airchange_UA>
-				<UA>-1 Btu/degF*h</UA>
-				<internal_gain>+0 Btu/h</internal_gain>
+				<floor_area>+2500 sf</floor_area>
+				<gross_wall_area>+1632.99 sf</gross_wall_area>
+				<ceiling_height>+8 ft</ceiling_height>
+				<aspect_ratio>+1.5</aspect_ratio>
+				<envelope_UA>+396.645 Btu/degF*h</envelope_UA>
+				<window_wall_ratio>+0.15</window_wall_ratio>
+				<number_of_doors>+4</number_of_doors>
+				<exterior_wall_fraction>+1</exterior_wall_fraction>
+				<interior_exterior_wall_ratio>+1.5</interior_exterior_wall_ratio>
+				<exterior_ceiling_fraction>+1</exterior_ceiling_fraction>
+				<exterior_floor_fraction>+1</exterior_floor_fraction>
+				<window_shading>+0.67</window_shading>
+				<window_exterior_transmission_coefficient>+0.6</window_exterior_transmission_coefficient>
+				<solar_heatgain_factor>+98.4695</solar_heatgain_factor>
+				<airchange_per_hour>+0.5 unit/h</airchange_per_hour>
+				<airchange_UA>+176.547 Btu/degF*h</airchange_UA>
+				<UA>+573.192 Btu/degF*h</UA>
+				<internal_gain>+158.4 Btu/h</internal_gain>
 				<solar_gain>+0 Btu/h</solar_gain>
 				<incident_solar_radiation>+0 Btu/h*sf</incident_solar_radiation>
 				<heat_cool_gain>+0 Btu/h</heat_cool_gain>
@@ -3012,16 +3481,16 @@
 				<cooling_cap_curve>DEFAULT</cooling_cap_curve>
 				<use_latent_heat>TRUE</use_latent_heat>
 				<include_fan_heatgain>TRUE</include_fan_heatgain>
-				<thermostat_deadband>+0 degF</thermostat_deadband>
+				<thermostat_deadband>+2 degF</thermostat_deadband>
 				<dlc_offset>+0 degF</dlc_offset>
-				<thermostat_cycle_time>0</thermostat_cycle_time>
+				<thermostat_cycle_time>120</thermostat_cycle_time>
 				<thermostat_off_cycle_time>-1</thermostat_off_cycle_time>
 				<thermostat_on_cycle_time>-1</thermostat_on_cycle_time>
 				<thermostat_last_cycle_time>INIT</thermostat_last_cycle_time>
-				<heating_setpoint>+0 degF</heating_setpoint>
-				<cooling_setpoint>+0 degF</cooling_setpoint>
-				<design_heating_setpoint>+0 degF</design_heating_setpoint>
-				<design_cooling_setpoint>+0 degF</design_cooling_setpoint>
+				<heating_setpoint>+70 degF</heating_setpoint>
+				<cooling_setpoint>+75 degF</cooling_setpoint>
+				<design_heating_setpoint>+70 degF</design_heating_setpoint>
+				<design_cooling_setpoint>+75 degF</design_cooling_setpoint>
 				<over_sizing_factor>+0</over_sizing_factor>
 				<simulate_window_openings>FALSE</simulate_window_openings>
 				<is_window_open>+0</is_window_open>
@@ -3033,21 +3502,21 @@
 				<window_temperature_delta>+5</window_temperature_delta>
 				<design_heating_capacity>+0 Btu/h</design_heating_capacity>
 				<design_cooling_capacity>+0 Btu/h</design_cooling_capacity>
-				<cooling_design_temperature>+0 degF</cooling_design_temperature>
+				<cooling_design_temperature>+95 degF</cooling_design_temperature>
 				<heating_design_temperature>+0 degF</heating_design_temperature>
-				<design_peak_solar>+0 Btu/h*sf</design_peak_solar>
-				<design_internal_gains>+0 Btu/h</design_internal_gains>
+				<design_peak_solar>+195 Btu/h*sf</design_peak_solar>
+				<design_internal_gains>+5306.89 Btu/h</design_internal_gains>
 				<air_heat_fraction>+0 pu</air_heat_fraction>
-				<mass_solar_gain_fraction>+0 pu</mass_solar_gain_fraction>
-				<mass_internal_gain_fraction>+0 pu</mass_internal_gain_fraction>
+				<mass_solar_gain_fraction>+0.5 pu</mass_solar_gain_fraction>
+				<mass_internal_gain_fraction>+0.5 pu</mass_internal_gain_fraction>
 				<auxiliary_heat_capacity>+0 Btu/h</auxiliary_heat_capacity>
-				<aux_heat_deadband>+0 degF</aux_heat_deadband>
-				<aux_heat_temperature_lockout>+0 degF</aux_heat_temperature_lockout>
-				<aux_heat_time_delay>+0 s</aux_heat_time_delay>
+				<aux_heat_deadband>+2 degF</aux_heat_deadband>
+				<aux_heat_temperature_lockout>+10 degF</aux_heat_temperature_lockout>
+				<aux_heat_time_delay>+300 s</aux_heat_time_delay>
 				<cooling_supply_air_temp>+50 degF</cooling_supply_air_temp>
 				<heating_supply_air_temp>+150 degF</heating_supply_air_temp>
-				<duct_pressure_drop>+0 inH2O</duct_pressure_drop>
-				<fan_design_power>-1 W</fan_design_power>
+				<duct_pressure_drop>+0.5 inH2O</duct_pressure_drop>
+				<fan_design_power>+0 W</fan_design_power>
 				<fan_low_power_fraction>+0 pu</fan_low_power_fraction>
 				<fan_power>+0 kW</fan_power>
 				<fan_design_airflow>+0 cfm</fan_design_airflow>
@@ -3057,21 +3526,21 @@
 				<fan_power_factor>+0.96 pu</fan_power_factor>
 				<heating_demand>+0 kW</heating_demand>
 				<cooling_demand>+0 kW</cooling_demand>
-				<heating_COP>+0 pu</heating_COP>
-				<cooling_COP>+0 pu</cooling_COP>
+				<heating_COP>+2.5 pu</heating_COP>
+				<cooling_COP>+3.5 pu</cooling_COP>
 				<air_temperature>+72 degF</air_temperature>
-				<outdoor_temperature>+0 degF</outdoor_temperature>
-				<outdoor_rh>+0 %</outdoor_rh>
-				<mass_heat_capacity>+0 Btu/degF</mass_heat_capacity>
-				<mass_heat_coeff>+0 Btu/degF*h</mass_heat_coeff>
+				<outdoor_temperature>+74 degF</outdoor_temperature>
+				<outdoor_rh>+7500 %</outdoor_rh>
+				<mass_heat_capacity>+4293.81 Btu/degF</mass_heat_capacity>
+				<mass_heat_coeff>+9138.92 Btu/degF*h</mass_heat_coeff>
 				<mass_temperature>+72 degF</mass_temperature>
-				<air_volume>+0 cf</air_volume>
-				<air_mass>+0 lb</air_mass>
-				<air_heat_capacity>+0 Btu/degF</air_heat_capacity>
-				<latent_load_fraction>+0 pu</latent_load_fraction>
-				<total_thermal_mass_per_floor_area>+0 Btu/degF*sf</total_thermal_mass_per_floor_area>
-				<interior_surface_heat_transfer_coeff>+0 Btu/h*degF*sf</interior_surface_heat_transfer_coeff>
-				<number_of_stories>+0</number_of_stories>
+				<air_volume>+20000 cf</air_volume>
+				<air_mass>+1470 lb</air_mass>
+				<air_heat_capacity>+1059.28 Btu/degF</air_heat_capacity>
+				<latent_load_fraction>+0.3 pu</latent_load_fraction>
+				<total_thermal_mass_per_floor_area>+2 Btu/degF*sf</total_thermal_mass_per_floor_area>
+				<interior_surface_heat_transfer_coeff>+1.46 Btu/h*degF*sf</interior_surface_heat_transfer_coeff>
+				<number_of_stories>+1</number_of_stories>
 				<is_AUX_on>+0</is_AUX_on>
 				<is_HEAT_on>+0</is_HEAT_on>
 				<is_COOL_on>+0</is_COOL_on>
@@ -3080,12 +3549,12 @@
 				<thermostat_mode>AUTO</thermostat_mode>
 				<system_type>NONE</system_type>
 				<auxiliary_strategy>NONE</auxiliary_strategy>
-				<system_mode>UNKNOWN</system_mode>
-				<last_system_mode>UNKNOWN</last_system_mode>
+				<system_mode>OFF</system_mode>
+				<last_system_mode>OFF</last_system_mode>
 				<heating_system_type>NONE</heating_system_type>
 				<cooling_system_type>NONE</cooling_system_type>
 				<auxiliary_system_type>NONE</auxiliary_system_type>
-				<fan_type>0</fan_type>
+				<fan_type>ONE_SPEED</fan_type>
 				<thermal_integrity_level>UNKNOWN</thermal_integrity_level>
 				<glass_type>LOW_E_GLASS</glass_type>
 				<window_frame>THERMAL_BREAK</window_frame>
@@ -3093,36 +3562,36 @@
 				<glazing_layers>TWO</glazing_layers>
 				<motor_model>NONE</motor_model>
 				<motor_efficiency>AVERAGE</motor_efficiency>
-				<last_mode_timer>0</last_mode_timer>
+				<last_mode_timer>21600</last_mode_timer>
 				<hvac_motor_efficiency>+1 unit</hvac_motor_efficiency>
 				<hvac_motor_loss_power_factor>+0.125 unit</hvac_motor_loss_power_factor>
-				<Rroof>+0 degF*sf*h/Btu</Rroof>
-				<Rwall>+0 degF*sf*h/Btu</Rwall>
-				<Rfloor>+0 degF*sf*h/Btu</Rfloor>
-				<Rwindows>+0 degF*sf*h/Btu</Rwindows>
-				<Rdoors>+0 degF*sf*h/Btu</Rdoors>
-				<hvac_breaker_rating>+0 A</hvac_breaker_rating>
+				<Rroof>+30 degF*sf*h/Btu</Rroof>
+				<Rwall>+19 degF*sf*h/Btu</Rwall>
+				<Rfloor>+22 degF*sf*h/Btu</Rfloor>
+				<Rwindows>+2.12766 degF*sf*h/Btu</Rwindows>
+				<Rdoors>+5 degF*sf*h/Btu</Rdoors>
+				<hvac_breaker_rating>+200 A</hvac_breaker_rating>
 				<hvac_power_factor>+0 unit</hvac_power_factor>
 				<external_motor_attached>FALSE</external_motor_attached>
 				<hvac_load>+0 kW</hvac_load>
 				<last_heating_load>+0 kW</last_heating_load>
 				<last_cooling_load>+0 kW</last_cooling_load>
-				<hvac_power>+0+0i kVA</hvac_power>
+				<hvac_power>+0+0j kVA</hvac_power>
 				<total_load>+0 kVA</total_load>
 				<panel>power_factor: 0.000000; power.Re(): 0.000000</panel>
 				<panel.energy>+0+0i kVAh</panel.energy>
-				<panel.power>+0+0i kVA</panel.power>
+				<panel.power>+0+0j kVA</panel.power>
 				<panel.peak_demand>+0+0i kVA</panel.peak_demand>
-				<panel.heatgain>+0 Btu/h</panel.heatgain>
+				<panel.heatgain>+158.4 Btu/h</panel.heatgain>
 				<panel.cumulative_heatgain>+0 Btu</panel.cumulative_heatgain>
 				<panel.heatgain_fraction>+0 pu</panel.heatgain_fraction>
 				<panel.current_fraction>+0 pu</panel.current_fraction>
 				<panel.impedance_fraction>+0 pu</panel.impedance_fraction>
 				<panel.power_fraction>+0 pu</panel.power_fraction>
 				<panel.power_factor>+0</panel.power_factor>
-				<panel.constant_power>+0+0i kVA</panel.constant_power>
-				<panel.constant_current>+0+0i kVA</panel.constant_current>
-				<panel.constant_admittance>+0+0i kVA</panel.constant_admittance>
+				<panel.constant_power>+0+0j kVA</panel.constant_power>
+				<panel.constant_current>+0+0j kVA</panel.constant_current>
+				<panel.constant_admittance>+0+0j kVA</panel.constant_admittance>
 				<panel.voltage_factor>+0 pu</panel.voltage_factor>
 				<panel.breaker_amps>+0 A</panel.breaker_amps>
 				<design_internal_gain_density>+0.6 W/sf</design_internal_gain_density>
@@ -3132,33 +3601,33 @@
 				<hvac_last_off>INIT</hvac_last_off>
 				<hvac_period_length>+0 s</hvac_period_length>
 				<hvac_duty_cycle>+0</hvac_duty_cycle>
-				<a>+0</a>
-				<b>+0</b>
-				<c>+0</c>
-				<d>+0</d>
-				<c1>+0</c1>
-				<c2>+0</c2>
-				<A3>+0</A3>
-				<A4>+0</A4>
-				<k1>+0</k1>
-				<k2>+0</k2>
-				<r1>+0</r1>
-				<r2>+0</r2>
-				<Teq>+0</Teq>
-				<Tevent>+0</Tevent>
-				<Qi>+0</Qi>
-				<Qa>+0</Qa>
-				<Qm>+0</Qm>
+				<a>+497.691</a>
+				<b>+5622.4</b>
+				<c>+573.192</c>
+				<d>+42574.6</d>
+				<c1>-9.16858</c1>
+				<c2>+8.62747</c2>
+				<A3>+1.05079</A3>
+				<A4>-0.234774</A4>
+				<k1>-2.19315</k1>
+				<k2>-0.0832005</k2>
+				<r1>-0.102885</r1>
+				<r2>-11.1941</r2>
+				<Teq>+74.2763</Teq>
+				<Tevent>+95</Tevent>
+				<Qi>+158.4</Qi>
+				<Qa>+79.2</Qa>
+				<Qm>+79.2</Qm>
 				<Qh>+0</Qh>
 				<Qlatent>+0</Qlatent>
-				<dTair>+0</dTair>
+				<dTair>+1.157</dTair>
 				<adj_cooling_cap>+0</adj_cooling_cap>
 				<adj_heating_cap>+0</adj_heating_cap>
-				<adj_cooling_cop>+0</adj_cooling_cop>
-				<adj_heating_cop>+0</adj_heating_cop>
-				<voltage_12>+240+0j</voltage_12>
-				<voltage_1N>+120+0j</voltage_1N>
-				<voltage_2N>+120+0j</voltage_2N>
+				<adj_cooling_cop>+4.5107</adj_cooling_cop>
+				<adj_heating_cop>+3.03571</adj_heating_cop>
+				<voltage_12>+240+120d</voltage_12>
+				<voltage_1N>+120+120d</voltage_1N>
+				<voltage_2N>+120+120d</voltage_2N>
 				<external_pf_mode>NONE</external_pf_mode>
 				<external_v1N>+0+0j</external_v1N>
 				<external_v2N>+0+0j</external_v2N>
@@ -3166,9 +3635,9 @@
 				<thermostat_control>FULL</thermostat_control>
 				<dump_house_initialization_parameters>FALSE</dump_house_initialization_parameters>
 				<shape>type: unknown</shape>
-				<load>impedance_fraction: 0.200000; power_fraction: 0.800000; power_factor: 0.000000; power.Re(): 0.000000</load>
+				<load>impedance_fraction: 0.200000; power_fraction: 0.800000; power_factor: 0.970000; power.Re(): 0.000000</load>
 				<energy>+0+0i kVAh</energy>
-				<power>+0+0i kVA</power>
+				<power>+0+0j kVA</power>
 				<peak_demand>+0+0i kVA</peak_demand>
 				<heatgain>+0 Btu/h</heatgain>
 				<cumulative_heatgain>+0 Btu</cumulative_heatgain>
@@ -3176,13 +3645,13 @@
 				<current_fraction>+0 pu</current_fraction>
 				<impedance_fraction>+0.2 pu</impedance_fraction>
 				<power_fraction>+0.8 pu</power_fraction>
-				<power_factor>+0</power_factor>
-				<constant_power>+0+0i kVA</constant_power>
-				<constant_current>+0+0i kVA</constant_current>
-				<constant_admittance>+0+0i kVA</constant_admittance>
-				<voltage_factor>+0 pu</voltage_factor>
-				<breaker_amps>+0 A</breaker_amps>
-				<configuration>IS110|IS110</configuration>
+				<power_factor>+0.97</power_factor>
+				<constant_power>+0+0j kVA</constant_power>
+				<constant_current>+0+0j kVA</constant_current>
+				<constant_admittance>+0+0j kVA</constant_admittance>
+				<voltage_factor>+1 pu</voltage_factor>
+				<breaker_amps>+200 A</breaker_amps>
+				<configuration>IS220</configuration>
 				<override>NORMAL</override>
 				<power_state>OFF</power_state>
 			</house>
@@ -3191,25 +3660,26 @@
 				<rank>2</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>mr_meter3</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>house3</name>
-				<floor_area>+0 sf</floor_area>
-				<gross_wall_area>+0 sf</gross_wall_area>
-				<ceiling_height>+0 ft</ceiling_height>
-				<aspect_ratio>+0</aspect_ratio>
-				<envelope_UA>+0 Btu/degF*h</envelope_UA>
-				<window_wall_ratio>+0</window_wall_ratio>
-				<number_of_doors>+0</number_of_doors>
-				<exterior_wall_fraction>+0</exterior_wall_fraction>
-				<interior_exterior_wall_ratio>+0</interior_exterior_wall_ratio>
-				<exterior_ceiling_fraction>+0</exterior_ceiling_fraction>
-				<exterior_floor_fraction>+0</exterior_floor_fraction>
-				<window_shading>+0</window_shading>
-				<window_exterior_transmission_coefficient>+0</window_exterior_transmission_coefficient>
-				<solar_heatgain_factor>+0</solar_heatgain_factor>
-				<airchange_per_hour>-1 unit/h</airchange_per_hour>
-				<airchange_UA>+0 Btu/degF*h</airchange_UA>
-				<UA>-1 Btu/degF*h</UA>
-				<internal_gain>+0 Btu/h</internal_gain>
+				<floor_area>+2500 sf</floor_area>
+				<gross_wall_area>+1632.99 sf</gross_wall_area>
+				<ceiling_height>+8 ft</ceiling_height>
+				<aspect_ratio>+1.5</aspect_ratio>
+				<envelope_UA>+396.645 Btu/degF*h</envelope_UA>
+				<window_wall_ratio>+0.15</window_wall_ratio>
+				<number_of_doors>+4</number_of_doors>
+				<exterior_wall_fraction>+1</exterior_wall_fraction>
+				<interior_exterior_wall_ratio>+1.5</interior_exterior_wall_ratio>
+				<exterior_ceiling_fraction>+1</exterior_ceiling_fraction>
+				<exterior_floor_fraction>+1</exterior_floor_fraction>
+				<window_shading>+0.67</window_shading>
+				<window_exterior_transmission_coefficient>+0.6</window_exterior_transmission_coefficient>
+				<solar_heatgain_factor>+98.4695</solar_heatgain_factor>
+				<airchange_per_hour>+0.5 unit/h</airchange_per_hour>
+				<airchange_UA>+176.547 Btu/degF*h</airchange_UA>
+				<UA>+573.192 Btu/degF*h</UA>
+				<internal_gain>+158.4 Btu/h</internal_gain>
 				<solar_gain>+0 Btu/h</solar_gain>
 				<incident_solar_radiation>+0 Btu/h*sf</incident_solar_radiation>
 				<heat_cool_gain>+0 Btu/h</heat_cool_gain>
@@ -3229,16 +3699,16 @@
 				<cooling_cap_curve>DEFAULT</cooling_cap_curve>
 				<use_latent_heat>TRUE</use_latent_heat>
 				<include_fan_heatgain>TRUE</include_fan_heatgain>
-				<thermostat_deadband>+0 degF</thermostat_deadband>
+				<thermostat_deadband>+2 degF</thermostat_deadband>
 				<dlc_offset>+0 degF</dlc_offset>
-				<thermostat_cycle_time>0</thermostat_cycle_time>
+				<thermostat_cycle_time>120</thermostat_cycle_time>
 				<thermostat_off_cycle_time>-1</thermostat_off_cycle_time>
 				<thermostat_on_cycle_time>-1</thermostat_on_cycle_time>
 				<thermostat_last_cycle_time>INIT</thermostat_last_cycle_time>
-				<heating_setpoint>+0 degF</heating_setpoint>
-				<cooling_setpoint>+0 degF</cooling_setpoint>
-				<design_heating_setpoint>+0 degF</design_heating_setpoint>
-				<design_cooling_setpoint>+0 degF</design_cooling_setpoint>
+				<heating_setpoint>+70 degF</heating_setpoint>
+				<cooling_setpoint>+75 degF</cooling_setpoint>
+				<design_heating_setpoint>+70 degF</design_heating_setpoint>
+				<design_cooling_setpoint>+75 degF</design_cooling_setpoint>
 				<over_sizing_factor>+0</over_sizing_factor>
 				<simulate_window_openings>FALSE</simulate_window_openings>
 				<is_window_open>+0</is_window_open>
@@ -3250,21 +3720,21 @@
 				<window_temperature_delta>+5</window_temperature_delta>
 				<design_heating_capacity>+0 Btu/h</design_heating_capacity>
 				<design_cooling_capacity>+0 Btu/h</design_cooling_capacity>
-				<cooling_design_temperature>+0 degF</cooling_design_temperature>
+				<cooling_design_temperature>+95 degF</cooling_design_temperature>
 				<heating_design_temperature>+0 degF</heating_design_temperature>
-				<design_peak_solar>+0 Btu/h*sf</design_peak_solar>
-				<design_internal_gains>+0 Btu/h</design_internal_gains>
+				<design_peak_solar>+195 Btu/h*sf</design_peak_solar>
+				<design_internal_gains>+5306.89 Btu/h</design_internal_gains>
 				<air_heat_fraction>+0 pu</air_heat_fraction>
-				<mass_solar_gain_fraction>+0 pu</mass_solar_gain_fraction>
-				<mass_internal_gain_fraction>+0 pu</mass_internal_gain_fraction>
+				<mass_solar_gain_fraction>+0.5 pu</mass_solar_gain_fraction>
+				<mass_internal_gain_fraction>+0.5 pu</mass_internal_gain_fraction>
 				<auxiliary_heat_capacity>+0 Btu/h</auxiliary_heat_capacity>
-				<aux_heat_deadband>+0 degF</aux_heat_deadband>
-				<aux_heat_temperature_lockout>+0 degF</aux_heat_temperature_lockout>
-				<aux_heat_time_delay>+0 s</aux_heat_time_delay>
+				<aux_heat_deadband>+2 degF</aux_heat_deadband>
+				<aux_heat_temperature_lockout>+10 degF</aux_heat_temperature_lockout>
+				<aux_heat_time_delay>+300 s</aux_heat_time_delay>
 				<cooling_supply_air_temp>+50 degF</cooling_supply_air_temp>
 				<heating_supply_air_temp>+150 degF</heating_supply_air_temp>
-				<duct_pressure_drop>+0 inH2O</duct_pressure_drop>
-				<fan_design_power>-1 W</fan_design_power>
+				<duct_pressure_drop>+0.5 inH2O</duct_pressure_drop>
+				<fan_design_power>+0 W</fan_design_power>
 				<fan_low_power_fraction>+0 pu</fan_low_power_fraction>
 				<fan_power>+0 kW</fan_power>
 				<fan_design_airflow>+0 cfm</fan_design_airflow>
@@ -3274,21 +3744,21 @@
 				<fan_power_factor>+0.96 pu</fan_power_factor>
 				<heating_demand>+0 kW</heating_demand>
 				<cooling_demand>+0 kW</cooling_demand>
-				<heating_COP>+0 pu</heating_COP>
-				<cooling_COP>+0 pu</cooling_COP>
+				<heating_COP>+2.5 pu</heating_COP>
+				<cooling_COP>+3.5 pu</cooling_COP>
 				<air_temperature>+72 degF</air_temperature>
-				<outdoor_temperature>+0 degF</outdoor_temperature>
-				<outdoor_rh>+0 %</outdoor_rh>
-				<mass_heat_capacity>+0 Btu/degF</mass_heat_capacity>
-				<mass_heat_coeff>+0 Btu/degF*h</mass_heat_coeff>
+				<outdoor_temperature>+74 degF</outdoor_temperature>
+				<outdoor_rh>+7500 %</outdoor_rh>
+				<mass_heat_capacity>+4293.81 Btu/degF</mass_heat_capacity>
+				<mass_heat_coeff>+9138.92 Btu/degF*h</mass_heat_coeff>
 				<mass_temperature>+72 degF</mass_temperature>
-				<air_volume>+0 cf</air_volume>
-				<air_mass>+0 lb</air_mass>
-				<air_heat_capacity>+0 Btu/degF</air_heat_capacity>
-				<latent_load_fraction>+0 pu</latent_load_fraction>
-				<total_thermal_mass_per_floor_area>+0 Btu/degF*sf</total_thermal_mass_per_floor_area>
-				<interior_surface_heat_transfer_coeff>+0 Btu/h*degF*sf</interior_surface_heat_transfer_coeff>
-				<number_of_stories>+0</number_of_stories>
+				<air_volume>+20000 cf</air_volume>
+				<air_mass>+1470 lb</air_mass>
+				<air_heat_capacity>+1059.28 Btu/degF</air_heat_capacity>
+				<latent_load_fraction>+0.3 pu</latent_load_fraction>
+				<total_thermal_mass_per_floor_area>+2 Btu/degF*sf</total_thermal_mass_per_floor_area>
+				<interior_surface_heat_transfer_coeff>+1.46 Btu/h*degF*sf</interior_surface_heat_transfer_coeff>
+				<number_of_stories>+1</number_of_stories>
 				<is_AUX_on>+0</is_AUX_on>
 				<is_HEAT_on>+0</is_HEAT_on>
 				<is_COOL_on>+0</is_COOL_on>
@@ -3297,12 +3767,12 @@
 				<thermostat_mode>AUTO</thermostat_mode>
 				<system_type>NONE</system_type>
 				<auxiliary_strategy>NONE</auxiliary_strategy>
-				<system_mode>UNKNOWN</system_mode>
-				<last_system_mode>UNKNOWN</last_system_mode>
+				<system_mode>OFF</system_mode>
+				<last_system_mode>OFF</last_system_mode>
 				<heating_system_type>NONE</heating_system_type>
 				<cooling_system_type>NONE</cooling_system_type>
 				<auxiliary_system_type>NONE</auxiliary_system_type>
-				<fan_type>0</fan_type>
+				<fan_type>ONE_SPEED</fan_type>
 				<thermal_integrity_level>UNKNOWN</thermal_integrity_level>
 				<glass_type>LOW_E_GLASS</glass_type>
 				<window_frame>THERMAL_BREAK</window_frame>
@@ -3310,36 +3780,36 @@
 				<glazing_layers>TWO</glazing_layers>
 				<motor_model>NONE</motor_model>
 				<motor_efficiency>AVERAGE</motor_efficiency>
-				<last_mode_timer>0</last_mode_timer>
+				<last_mode_timer>21600</last_mode_timer>
 				<hvac_motor_efficiency>+1 unit</hvac_motor_efficiency>
 				<hvac_motor_loss_power_factor>+0.125 unit</hvac_motor_loss_power_factor>
-				<Rroof>+0 degF*sf*h/Btu</Rroof>
-				<Rwall>+0 degF*sf*h/Btu</Rwall>
-				<Rfloor>+0 degF*sf*h/Btu</Rfloor>
-				<Rwindows>+0 degF*sf*h/Btu</Rwindows>
-				<Rdoors>+0 degF*sf*h/Btu</Rdoors>
-				<hvac_breaker_rating>+0 A</hvac_breaker_rating>
+				<Rroof>+30 degF*sf*h/Btu</Rroof>
+				<Rwall>+19 degF*sf*h/Btu</Rwall>
+				<Rfloor>+22 degF*sf*h/Btu</Rfloor>
+				<Rwindows>+2.12766 degF*sf*h/Btu</Rwindows>
+				<Rdoors>+5 degF*sf*h/Btu</Rdoors>
+				<hvac_breaker_rating>+200 A</hvac_breaker_rating>
 				<hvac_power_factor>+0 unit</hvac_power_factor>
 				<external_motor_attached>FALSE</external_motor_attached>
 				<hvac_load>+0 kW</hvac_load>
 				<last_heating_load>+0 kW</last_heating_load>
 				<last_cooling_load>+0 kW</last_cooling_load>
-				<hvac_power>+0+0i kVA</hvac_power>
+				<hvac_power>+0+0j kVA</hvac_power>
 				<total_load>+0 kVA</total_load>
 				<panel>power_factor: 0.000000; power.Re(): 0.000000</panel>
 				<panel.energy>+0+0i kVAh</panel.energy>
-				<panel.power>+0+0i kVA</panel.power>
+				<panel.power>+0+0j kVA</panel.power>
 				<panel.peak_demand>+0+0i kVA</panel.peak_demand>
-				<panel.heatgain>+0 Btu/h</panel.heatgain>
+				<panel.heatgain>+158.4 Btu/h</panel.heatgain>
 				<panel.cumulative_heatgain>+0 Btu</panel.cumulative_heatgain>
 				<panel.heatgain_fraction>+0 pu</panel.heatgain_fraction>
 				<panel.current_fraction>+0 pu</panel.current_fraction>
 				<panel.impedance_fraction>+0 pu</panel.impedance_fraction>
 				<panel.power_fraction>+0 pu</panel.power_fraction>
 				<panel.power_factor>+0</panel.power_factor>
-				<panel.constant_power>+0+0i kVA</panel.constant_power>
-				<panel.constant_current>+0+0i kVA</panel.constant_current>
-				<panel.constant_admittance>+0+0i kVA</panel.constant_admittance>
+				<panel.constant_power>+0+0j kVA</panel.constant_power>
+				<panel.constant_current>+0+0j kVA</panel.constant_current>
+				<panel.constant_admittance>+0+0j kVA</panel.constant_admittance>
 				<panel.voltage_factor>+0 pu</panel.voltage_factor>
 				<panel.breaker_amps>+0 A</panel.breaker_amps>
 				<design_internal_gain_density>+0.6 W/sf</design_internal_gain_density>
@@ -3349,33 +3819,33 @@
 				<hvac_last_off>INIT</hvac_last_off>
 				<hvac_period_length>+0 s</hvac_period_length>
 				<hvac_duty_cycle>+0</hvac_duty_cycle>
-				<a>+0</a>
-				<b>+0</b>
-				<c>+0</c>
-				<d>+0</d>
-				<c1>+0</c1>
-				<c2>+0</c2>
-				<A3>+0</A3>
-				<A4>+0</A4>
-				<k1>+0</k1>
-				<k2>+0</k2>
-				<r1>+0</r1>
-				<r2>+0</r2>
-				<Teq>+0</Teq>
-				<Tevent>+0</Tevent>
-				<Qi>+0</Qi>
-				<Qa>+0</Qa>
-				<Qm>+0</Qm>
+				<a>+497.691</a>
+				<b>+5622.4</b>
+				<c>+573.192</c>
+				<d>+42574.6</d>
+				<c1>-9.16858</c1>
+				<c2>+8.62747</c2>
+				<A3>+1.05079</A3>
+				<A4>-0.234774</A4>
+				<k1>-2.19315</k1>
+				<k2>-0.0832005</k2>
+				<r1>-0.102885</r1>
+				<r2>-11.1941</r2>
+				<Teq>+74.2763</Teq>
+				<Tevent>+95</Tevent>
+				<Qi>+158.4</Qi>
+				<Qa>+79.2</Qa>
+				<Qm>+79.2</Qm>
 				<Qh>+0</Qh>
 				<Qlatent>+0</Qlatent>
-				<dTair>+0</dTair>
+				<dTair>+1.157</dTair>
 				<adj_cooling_cap>+0</adj_cooling_cap>
 				<adj_heating_cap>+0</adj_heating_cap>
-				<adj_cooling_cop>+0</adj_cooling_cop>
-				<adj_heating_cop>+0</adj_heating_cop>
-				<voltage_12>+240+0j</voltage_12>
-				<voltage_1N>+120+0j</voltage_1N>
-				<voltage_2N>+120+0j</voltage_2N>
+				<adj_cooling_cop>+4.5107</adj_cooling_cop>
+				<adj_heating_cop>+3.03571</adj_heating_cop>
+				<voltage_12>+240+120d</voltage_12>
+				<voltage_1N>+120+120d</voltage_1N>
+				<voltage_2N>+120+120d</voltage_2N>
 				<external_pf_mode>NONE</external_pf_mode>
 				<external_v1N>+0+0j</external_v1N>
 				<external_v2N>+0+0j</external_v2N>
@@ -3383,9 +3853,9 @@
 				<thermostat_control>FULL</thermostat_control>
 				<dump_house_initialization_parameters>FALSE</dump_house_initialization_parameters>
 				<shape>type: unknown</shape>
-				<load>impedance_fraction: 0.200000; power_fraction: 0.800000; power_factor: 0.000000; power.Re(): 0.000000</load>
+				<load>impedance_fraction: 0.200000; power_fraction: 0.800000; power_factor: 0.970000; power.Re(): 0.000000</load>
 				<energy>+0+0i kVAh</energy>
-				<power>+0+0i kVA</power>
+				<power>+0+0j kVA</power>
 				<peak_demand>+0+0i kVA</peak_demand>
 				<heatgain>+0 Btu/h</heatgain>
 				<cumulative_heatgain>+0 Btu</cumulative_heatgain>
@@ -3393,13 +3863,13 @@
 				<current_fraction>+0 pu</current_fraction>
 				<impedance_fraction>+0.2 pu</impedance_fraction>
 				<power_fraction>+0.8 pu</power_fraction>
-				<power_factor>+0</power_factor>
-				<constant_power>+0+0i kVA</constant_power>
-				<constant_current>+0+0i kVA</constant_current>
-				<constant_admittance>+0+0i kVA</constant_admittance>
-				<voltage_factor>+0 pu</voltage_factor>
-				<breaker_amps>+0 A</breaker_amps>
-				<configuration>IS110|IS110</configuration>
+				<power_factor>+0.97</power_factor>
+				<constant_power>+0+0j kVA</constant_power>
+				<constant_current>+0+0j kVA</constant_current>
+				<constant_admittance>+0+0j kVA</constant_admittance>
+				<voltage_factor>+1 pu</voltage_factor>
+				<breaker_amps>+200 A</breaker_amps>
+				<configuration>IS220</configuration>
 				<override>NORMAL</override>
 				<power_state>OFF</power_state>
 			</house>
@@ -3411,31 +3881,32 @@
 				<rank>1</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>house1</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>waterheater1</name>
 				<tank_volume>+50 gal</tank_volume>
 				<tank_UA>+3.3 Btu*h/degF</tank_UA>
-				<tank_diameter>+0 ft</tank_diameter>
-				<tank_height>+0 ft</tank_height>
+				<tank_diameter>+1.50008 ft</tank_diameter>
+				<tank_height>+3.782 ft</tank_height>
 				<water_demand>+0 gpm</water_demand>
 				<heating_element_capacity>+4.5 kW</heating_element_capacity>
 				<inlet_water_temperature>+60 degF</inlet_water_temperature>
-				<waterheater_model>NONE</waterheater_model>
+				<waterheater_model>ONEZNODE</waterheater_model>
 				<heat_mode>ELECTRIC</heat_mode>
 				<location>INSIDE</location>
 				<heatpump_predicted_energy>+0 Wh</heatpump_predicted_energy>
 				<tank_setpoint>+120 degF</tank_setpoint>
 				<thermostat_deadband>+2 degF</thermostat_deadband>
 				<temperature>+120 degF</temperature>
-				<height>+0 ft</height>
-				<demand>+0+0i kVA</demand>
+				<height>+3.782 ft</height>
+				<demand>+0+0j kVA</demand>
 				<actual_load>+0 kW</actual_load>
 				<previous_load>+0 kW</previous_load>
-				<actual_power>+0+0i kVA</actual_power>
+				<actual_power>+0+0j kVA</actual_power>
 				<is_waterheater_on>+0</is_waterheater_on>
-				<gas_fan_power>-1 kW</gas_fan_power>
-				<gas_standby_power>-1 kW</gas_standby_power>
+				<gas_fan_power>+0.045 kW</gas_fan_power>
+				<gas_standby_power>+0 kW</gas_standby_power>
 				<heat_pump_coefficient_of_performance>+0 Btu/kWh</heat_pump_coefficient_of_performance>
-				<Tcontrol>+0 degF</Tcontrol>
+				<Tcontrol>+120 degF</Tcontrol>
 				<current_tank_status>FULL</current_tank_status>
 				<dr_signal>+1</dr_signal>
 				<COP>+0</COP>
@@ -3443,8 +3914,8 @@
 				<fortran_sim_time>+0 s</fortran_sim_time>
 				<waterheater_power>+0 kW</waterheater_power>
 				<load_state>DEPLETING</load_state>
-				<actual_voltage>+0</actual_voltage>
-				<nominal_voltage>+0</nominal_voltage>
+				<actual_voltage>+240</actual_voltage>
+				<nominal_voltage>+240</nominal_voltage>
 				<re_override>OV_NORMAL</re_override>
 				<lower_tank_setpoint>+117.739 degF</lower_tank_setpoint>
 				<upper_tank_setpoint>+117.739 degF</upper_tank_setpoint>
@@ -3460,54 +3931,55 @@
 				<shape>type: unknown</shape>
 				<load>impedance_fraction: 1.000000; power_factor: 0.000000; power.Re(): 0.000000</load>
 				<energy>+0+0i kVAh</energy>
-				<power>+0+0i kVA</power>
+				<power>+0+0j kVA</power>
 				<peak_demand>+0+0i kVA</peak_demand>
-				<heatgain>+0 Btu/h</heatgain>
+				<heatgain>+158.4 Btu/h</heatgain>
 				<cumulative_heatgain>+0 Btu</cumulative_heatgain>
 				<heatgain_fraction>+0 pu</heatgain_fraction>
 				<current_fraction>+0 pu</current_fraction>
 				<impedance_fraction>+1 pu</impedance_fraction>
 				<power_fraction>+0 pu</power_fraction>
 				<power_factor>+0</power_factor>
-				<constant_power>+0+0i kVA</constant_power>
-				<constant_current>+0+0i kVA</constant_current>
-				<constant_admittance>+0+0i kVA</constant_admittance>
-				<voltage_factor>+0 pu</voltage_factor>
+				<constant_power>+0+0j kVA</constant_power>
+				<constant_current>+0+0j kVA</constant_current>
+				<constant_admittance>+0+0j kVA</constant_admittance>
+				<voltage_factor>+1 pu</voltage_factor>
 				<breaker_amps>+30 A</breaker_amps>
 				<configuration>IS220</configuration>
 				<override>NORMAL</override>
-				<power_state>UNKNOWN</power_state>
+				<power_state>OFF</power_state>
 			</waterheater>
 			<waterheater>
 				<id>31</id>
 				<rank>1</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>house2</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>waterheater2</name>
 				<tank_volume>+50 gal</tank_volume>
 				<tank_UA>+3.3 Btu*h/degF</tank_UA>
-				<tank_diameter>+0 ft</tank_diameter>
-				<tank_height>+0 ft</tank_height>
+				<tank_diameter>+1.50008 ft</tank_diameter>
+				<tank_height>+3.782 ft</tank_height>
 				<water_demand>+0 gpm</water_demand>
 				<heating_element_capacity>+4.5 kW</heating_element_capacity>
 				<inlet_water_temperature>+60 degF</inlet_water_temperature>
-				<waterheater_model>NONE</waterheater_model>
+				<waterheater_model>ONEZNODE</waterheater_model>
 				<heat_mode>ELECTRIC</heat_mode>
 				<location>INSIDE</location>
 				<heatpump_predicted_energy>+0 Wh</heatpump_predicted_energy>
 				<tank_setpoint>+120 degF</tank_setpoint>
 				<thermostat_deadband>+2 degF</thermostat_deadband>
 				<temperature>+120 degF</temperature>
-				<height>+0 ft</height>
-				<demand>+0+0i kVA</demand>
+				<height>+3.782 ft</height>
+				<demand>+0+0j kVA</demand>
 				<actual_load>+0 kW</actual_load>
 				<previous_load>+0 kW</previous_load>
-				<actual_power>+0+0i kVA</actual_power>
+				<actual_power>+0+0j kVA</actual_power>
 				<is_waterheater_on>+0</is_waterheater_on>
-				<gas_fan_power>-1 kW</gas_fan_power>
-				<gas_standby_power>-1 kW</gas_standby_power>
+				<gas_fan_power>+0.045 kW</gas_fan_power>
+				<gas_standby_power>+0 kW</gas_standby_power>
 				<heat_pump_coefficient_of_performance>+0 Btu/kWh</heat_pump_coefficient_of_performance>
-				<Tcontrol>+0 degF</Tcontrol>
+				<Tcontrol>+120 degF</Tcontrol>
 				<current_tank_status>FULL</current_tank_status>
 				<dr_signal>+1</dr_signal>
 				<COP>+0</COP>
@@ -3515,8 +3987,8 @@
 				<fortran_sim_time>+0 s</fortran_sim_time>
 				<waterheater_power>+0 kW</waterheater_power>
 				<load_state>DEPLETING</load_state>
-				<actual_voltage>+0</actual_voltage>
-				<nominal_voltage>+0</nominal_voltage>
+				<actual_voltage>+240</actual_voltage>
+				<nominal_voltage>+240</nominal_voltage>
 				<re_override>OV_NORMAL</re_override>
 				<lower_tank_setpoint>+121.865 degF</lower_tank_setpoint>
 				<upper_tank_setpoint>+121.865 degF</upper_tank_setpoint>
@@ -3532,54 +4004,55 @@
 				<shape>type: unknown</shape>
 				<load>impedance_fraction: 1.000000; power_factor: 0.000000; power.Re(): 0.000000</load>
 				<energy>+0+0i kVAh</energy>
-				<power>+0+0i kVA</power>
+				<power>+0+0j kVA</power>
 				<peak_demand>+0+0i kVA</peak_demand>
-				<heatgain>+0 Btu/h</heatgain>
+				<heatgain>+158.4 Btu/h</heatgain>
 				<cumulative_heatgain>+0 Btu</cumulative_heatgain>
 				<heatgain_fraction>+0 pu</heatgain_fraction>
 				<current_fraction>+0 pu</current_fraction>
 				<impedance_fraction>+1 pu</impedance_fraction>
 				<power_fraction>+0 pu</power_fraction>
 				<power_factor>+0</power_factor>
-				<constant_power>+0+0i kVA</constant_power>
-				<constant_current>+0+0i kVA</constant_current>
-				<constant_admittance>+0+0i kVA</constant_admittance>
-				<voltage_factor>+0 pu</voltage_factor>
+				<constant_power>+0+0j kVA</constant_power>
+				<constant_current>+0+0j kVA</constant_current>
+				<constant_admittance>+0+0j kVA</constant_admittance>
+				<voltage_factor>+1 pu</voltage_factor>
 				<breaker_amps>+30 A</breaker_amps>
 				<configuration>IS220</configuration>
 				<override>NORMAL</override>
-				<power_state>UNKNOWN</power_state>
+				<power_state>OFF</power_state>
 			</waterheater>
 			<waterheater>
 				<id>38</id>
 				<rank>1</rank>
 				<out_svc>NEVER</out_svc>
 				<parent>house3</parent>
+				<clock>2025-09-01 00:00:00 PDT</clock>
 				<name>waterheater3</name>
 				<tank_volume>+50 gal</tank_volume>
 				<tank_UA>+3.3 Btu*h/degF</tank_UA>
-				<tank_diameter>+0 ft</tank_diameter>
-				<tank_height>+0 ft</tank_height>
+				<tank_diameter>+1.50008 ft</tank_diameter>
+				<tank_height>+3.782 ft</tank_height>
 				<water_demand>+0 gpm</water_demand>
 				<heating_element_capacity>+4.5 kW</heating_element_capacity>
 				<inlet_water_temperature>+60 degF</inlet_water_temperature>
-				<waterheater_model>NONE</waterheater_model>
+				<waterheater_model>ONEZNODE</waterheater_model>
 				<heat_mode>ELECTRIC</heat_mode>
 				<location>INSIDE</location>
 				<heatpump_predicted_energy>+0 Wh</heatpump_predicted_energy>
 				<tank_setpoint>+120 degF</tank_setpoint>
 				<thermostat_deadband>+2 degF</thermostat_deadband>
 				<temperature>+120 degF</temperature>
-				<height>+0 ft</height>
-				<demand>+0+0i kVA</demand>
+				<height>+3.782 ft</height>
+				<demand>+0+0j kVA</demand>
 				<actual_load>+0 kW</actual_load>
 				<previous_load>+0 kW</previous_load>
-				<actual_power>+0+0i kVA</actual_power>
+				<actual_power>+0+0j kVA</actual_power>
 				<is_waterheater_on>+0</is_waterheater_on>
-				<gas_fan_power>-1 kW</gas_fan_power>
-				<gas_standby_power>-1 kW</gas_standby_power>
+				<gas_fan_power>+0.045 kW</gas_fan_power>
+				<gas_standby_power>+0 kW</gas_standby_power>
 				<heat_pump_coefficient_of_performance>+0 Btu/kWh</heat_pump_coefficient_of_performance>
-				<Tcontrol>+0 degF</Tcontrol>
+				<Tcontrol>+120 degF</Tcontrol>
 				<current_tank_status>FULL</current_tank_status>
 				<dr_signal>+1</dr_signal>
 				<COP>+0</COP>
@@ -3587,8 +4060,8 @@
 				<fortran_sim_time>+0 s</fortran_sim_time>
 				<waterheater_power>+0 kW</waterheater_power>
 				<load_state>DEPLETING</load_state>
-				<actual_voltage>+0</actual_voltage>
-				<nominal_voltage>+0</nominal_voltage>
+				<actual_voltage>+240</actual_voltage>
+				<nominal_voltage>+240</nominal_voltage>
 				<re_override>OV_NORMAL</re_override>
 				<lower_tank_setpoint>+127.151 degF</lower_tank_setpoint>
 				<upper_tank_setpoint>+127.151 degF</upper_tank_setpoint>
@@ -3604,23 +4077,23 @@
 				<shape>type: unknown</shape>
 				<load>impedance_fraction: 1.000000; power_factor: 0.000000; power.Re(): 0.000000</load>
 				<energy>+0+0i kVAh</energy>
-				<power>+0+0i kVA</power>
+				<power>+0+0j kVA</power>
 				<peak_demand>+0+0i kVA</peak_demand>
-				<heatgain>+0 Btu/h</heatgain>
+				<heatgain>+158.4 Btu/h</heatgain>
 				<cumulative_heatgain>+0 Btu</cumulative_heatgain>
 				<heatgain_fraction>+0 pu</heatgain_fraction>
 				<current_fraction>+0 pu</current_fraction>
 				<impedance_fraction>+1 pu</impedance_fraction>
 				<power_fraction>+0 pu</power_fraction>
 				<power_factor>+0</power_factor>
-				<constant_power>+0+0i kVA</constant_power>
-				<constant_current>+0+0i kVA</constant_current>
-				<constant_admittance>+0+0i kVA</constant_admittance>
-				<voltage_factor>+0 pu</voltage_factor>
+				<constant_power>+0+0j kVA</constant_power>
+				<constant_current>+0+0j kVA</constant_current>
+				<constant_admittance>+0+0j kVA</constant_admittance>
+				<voltage_factor>+1 pu</voltage_factor>
 				<breaker_amps>+30 A</breaker_amps>
 				<configuration>IS220</configuration>
 				<override>NORMAL</override>
-				<power_state>UNKNOWN</power_state>
+				<power_state>OFF</power_state>
 			</waterheater>
 		</waterheater_list>
 		<lights_list>
