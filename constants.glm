@@ -25,7 +25,7 @@
 // ============================================================
 
 #define CASE_NAME=mixed_zip   
-#define OUTPUT_DIR=Outputs/mixed_zip/15kVA
+#define OUTPUT_DIR=Outputs/mixed_zip/10kVA
 
 
 // ============================================================
