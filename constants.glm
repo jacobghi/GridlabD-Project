@@ -25,7 +25,7 @@
 // ============================================================
 
 #define CASE_NAME=constant_impedance    
-#define OUTPUT_DIR=Outputs/constant_impedance/15kVA
+#define OUTPUT_DIR=Outputs/constant_impedance/10kVA
 
 
 // ============================================================
