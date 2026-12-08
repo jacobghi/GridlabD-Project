@@ -13,8 +13,8 @@
 
 // All three fractions must sum to 1.0.
 
-#define ZIP_Z=0.0
-#define ZIP_I=1.0
+#define ZIP_Z=1.0
+#define ZIP_I=0.0
 #define ZIP_P=0.0
 
 // Common lagging power factor
@@ -24,8 +24,8 @@
 // SIMULATION CASE AND OUTPUT DIRECTORY
 // ============================================================
 
-#define CASE_NAME=constant_current   
-#define OUTPUT_DIR=Outputs/constant_current/10kVA
+#define CASE_NAME=constant_impedence   
+#define OUTPUT_DIR=Outputs/constant_impedence/15kVA
 
 
 // ============================================================
@@ -46,7 +46,7 @@
 // ============================================================
 
 // Initial transformer rating from the starter model (kVA)
-#define TRANSFORMER_KVA=10
+#define TRANSFORMER_KVA=15
 
 // Transformer nominal voltages (V)
 #define TRANSFORMER_PRIMARY_VOLTAGE=2400
