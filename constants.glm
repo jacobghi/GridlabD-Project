@@ -15,7 +15,7 @@
 
 #define ZIP_Z=0.0
 #define ZIP_I=0.0
-#define ZIP_P=0.1
+#define ZIP_P=1.0
 
 // Common lagging power factor
 #define LOAD_PF=0.95
