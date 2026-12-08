@@ -25,7 +25,7 @@
 // ============================================================
 
 #define CASE_NAME=constant_impedance   
-#define OUTPUT_DIR=Outputs/constant_impedance/10kVA
+#define OUTPUT_DIR=Outputs/constant_impedance/15kVA
 
 
 // ============================================================
@@ -46,7 +46,7 @@
 // ============================================================
 
 // Initial transformer rating from the starter model (kVA)
-#define TRANSFORMER_KVA=10
+#define TRANSFORMER_KVA=15
 
 // Transformer nominal voltages (V)
 #define TRANSFORMER_PRIMARY_VOLTAGE=2400
