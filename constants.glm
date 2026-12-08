@@ -14,8 +14,8 @@
 // All three fractions must sum to 1.0.
 
 #define ZIP_Z=0.0
-#define ZIP_I=0.0
-#define ZIP_P=1.0
+#define ZIP_I=1.0
+#define ZIP_P=0.0
 
 // Common lagging power factor
 #define LOAD_PF=0.95
@@ -24,8 +24,8 @@
 // SIMULATION CASE AND OUTPUT DIRECTORY
 // ============================================================
 
-#define CASE_NAME=constant_power    
-#define OUTPUT_DIR=Outputs/constant_power/10kVA
+#define CASE_NAME=constant_current    
+#define OUTPUT_DIR=Outputs/constant_current/15kVA
 
 
 // ============================================================
