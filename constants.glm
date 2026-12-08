@@ -24,8 +24,8 @@
 // SIMULATION CASE AND OUTPUT DIRECTORY
 // ============================================================
 
-#define CASE_NAME=constant_impedence   
-#define OUTPUT_DIR=Outputs/constant_impedence/10kVA
+#define CASE_NAME=constant_impedance   
+#define OUTPUT_DIR=Outputs/constant_impedance/10kVA
 
 
 // ============================================================
