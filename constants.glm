@@ -24,8 +24,8 @@
 // SIMULATION CASE AND OUTPUT DIRECTORY
 // ============================================================
 
-#define CASE_NAME=mixed_zip   
-#define OUTPUT_DIR=Outputs/mixed_zip/10kVA
+#define CASE_NAME=constant_power   
+#define OUTPUT_DIR=Outputs/constant_power/15kVA
 
 
 // ============================================================
@@ -46,7 +46,7 @@
 // ============================================================
 
 // Initial transformer rating from the starter model (kVA)
-#define TRANSFORMER_KVA=10
+#define TRANSFORMER_KVA=15
 
 // Transformer nominal voltages (V)
 #define TRANSFORMER_PRIMARY_VOLTAGE=2400
