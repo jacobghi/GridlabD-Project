@@ -1,0 +1,19 @@
+Smallest verified passing candidate: 15 kVA
+Maximum loading: 73.322370%
+Minimum remaining capacity: 4.001644 kVA
+Minimum service voltage: 0.988792 p.u.
+Maximum service voltage: 0.998771 p.u.
+Next smaller listed candidate: 10 kVA
+Next smaller candidate status: Fail
+First limiting ZIP case: constant_power
+First limiting time: 2025-09-01 18:21:00
+First limiting condition: Transformer overload
+
+Selection applies only to the supplied ratings analyzed.
+Verify that all required smaller candidates have been considered.
+Loading is based on transformer-input apparent power.
+Voltage limits: 0.95 to 1.05 p.u.
+Loading limit: 100 percent.
+Each sample represents the following one-minute interval.
+Nameplate exceedance is not a thermal-damage calculation.
+Results apply to the simulated day and stated assumptions.

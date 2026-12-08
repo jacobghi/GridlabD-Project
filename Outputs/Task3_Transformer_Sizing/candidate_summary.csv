@@ -1,0 +1,3 @@
+transformer_rating_kva,cases_passed,cases_failed,cases_unavailable,candidate_status,maximum_transformer_input_kva,maximum_loading_percent,worst_loading_case,minimum_service_voltage_pu,maximum_service_voltage_pu,maximum_overload_duration_minutes,minimum_remaining_capacity_kva
+10.0,0,4,0,Fail,10.955276301896726,109.55276301896725,constant_power,0.9825666666666667,0.99785,5,-0.9552763018967259
+15.0,4,0,0,Pass,10.998355523081623,73.32237015387749,constant_power,0.9887916666666666,0.9987708333333333,0,4.001644476918377

@@ -1,0 +1,5 @@
+transformer_rating_kva,case,first_violation_time,first_violation_type,first_violation_location,peak_transformer_loading_percent,minimum_service_voltage_pu,maximum_service_voltage_pu,overload_duration_minutes
+10.0,constant_power,2025-09-01 18:21:00,Transformer overload,Shared transformer,109.55276301896725,0.9825666666666667,0.9978333333333332,5
+10.0,constant_current,2025-09-01 18:21:00,Transformer overload,Shared transformer,109.36751069897312,0.9830083333333335,0.9978416666666666,5
+10.0,constant_impedance,2025-09-01 18:21:00,Transformer overload,Shared transformer,108.84527368981165,0.9828124999999999,0.99785,5
+10.0,mixed_zip,2025-09-01 18:21:00,Transformer overload,Shared transformer,109.21237788002784,0.9827999999999999,0.9978416666666666,5
