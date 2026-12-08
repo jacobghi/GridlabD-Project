@@ -13,9 +13,9 @@
 
 // All three fractions must sum to 1.0.
 
-#define ZIP_Z=0.4
-#define ZIP_I=0.3
-#define ZIP_P=0.3
+#define ZIP_Z=0.0
+#define ZIP_I=0.0
+#define ZIP_P=0.1
 
 // Common lagging power factor
 #define LOAD_PF=0.95
