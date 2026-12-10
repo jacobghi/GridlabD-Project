@@ -26,9 +26,9 @@ Run all commands below from the repository root.
 |`constants.glm`|ZIP fractions, transformer rating, output directory and shared parameters|
 |`house1.glm`–`house3.glm`|Residential loads, meters and water heaters|
 |`primary_topology.glm`|Primary feeder topology|
-|`line\_configs.glm`|Line configurations|
-|`substation\_transformer.glm`|Upstream transformer|
-|`shared\_transformer.glm`|Shared residential transformer|
+|`line_configs.glm`|Line configurations|
+|`substation_transformer.glm`|Upstream transformer|
+|`shared_transformer.glm`|Shared residential transformer|
 |`recorders.glm`|Recorded measurements|
 |`Inputs/Raw/`|Original demand datasets|
 |`Inputs/players/`|GridLAB-D player files|
@@ -38,7 +38,7 @@ Run all commands below from the repository root.
 ## 3\. Prepare Input Data
 
 ```sh
-python scripts/prepare\_players.py
+python scripts/prepare_players.py
 ```
 
 This script validates the six input datasets, converts household power from kW to W and then VA using a 0.95 lagging power factor, and formats timestamps for GridLAB-D. Water demand remains in gallons per minute. The simulation covers September 1, 2025, with 1,440 one-minute samples.
@@ -50,29 +50,29 @@ Run this step once unless the input profiles or relevant input parameters change
 Edit the following six definitions in `constants.glm`. For example, the baseline constant-power case uses:
 
 ```cpp
-#define ZIP\_Z=0.0
-#define ZIP\_I=0.0
-#define ZIP\_P=1.0
-#define CASE\_NAME=constant\_power
-#define OUTPUT\_DIR=Outputs/constant\_power/400kVA
-#define TRANSFORMER\_KVA=400
+#define ZIP_Z=0.0
+#define ZIP_I=0.0
+#define ZIP_P=1.0
+#define CASE_NAME=constant_power
+#define OUTPUT_DIR=Outputs/constant_power/400kVA
+#define TRANSFORMER_KVA=400
 ```
 
 Use the following ZIP settings:
 
-|CASE\_NAME|ZIP\_Z|ZIP\_I|ZIP\_P|
+|CASE_NAME|ZIP_Z|ZIP_I|ZIP_P|
 |-|-:|-:|-:|
-|`constant\_power`|0.0|0.0|1.0|
-|`constant\_current`|0.0|1.0|0.0|
-|`constant\_impedance`|1.0|0.0|0.0|
-|`mixed\_zip`|0.4|0.3|0.3|
+|`constant_power`|0.0|0.0|1.0|
+|`constant_current`|0.0|1.0|0.0|
+|`constant_impedance`|1.0|0.0|0.0|
+|`mixed_zip`|0.4|0.3|0.3|
 
-The ZIP fractions must sum to 1. Keep `CASE\_NAME`, `OUTPUT\_DIR`, and `TRANSFORMER\_KVA` consistent. The output directory follows `Outputs/<case>/<rating>kVA/`.
+The ZIP fractions must sum to 1. Keep `CASE_NAME`, `OUTPUT_DIR`, and `TRANSFORMER_KVA` consistent. The output directory follows `Outputs/<case>/<rating>kVA/`.
 
 Create the output directories before running GridLAB-D. In Windows PowerShell:
 
 ```powershell
-$cases = @("constant\_power", "constant\_current", "constant\_impedance", "mixed\_zip")
+$cases = @("constant_power", "constant_current", "constant_impedance", "mixed_zip")
 foreach ($case in $cases) {
     foreach ($rating in @(400, 10, 15)) {
         New-Item -ItemType Directory -Force -Path "Outputs/$case/${rating}kVA" | Out-Null
@@ -83,7 +83,7 @@ foreach ($case in $cases) {
 On Linux/macOS (bash):
 
 ```bash
-for case in constant\_power constant\_current constant\_impedance mixed\_zip; do
+for case in constant_power constant_current constant_impedance mixed_zip; do
     for rating in 400 10 15; do
         mkdir -p "Outputs/$case/${rating}kVA"
     done
@@ -94,7 +94,7 @@ Run the simulation and process its results:
 
 ```sh
 gridlabd main.glm
-python scripts/generate\_plots.py
+python scripts/generate_plots.py
 ```
 
 Only run postprocessing after a successful simulation. Do not change `constants.glm` between these two commands. Results are saved in the configured output directory. Back up existing results if you want to preserve earlier runs of the same case.
@@ -106,48 +106,48 @@ Only run postprocessing after a successful simulation. Do not change `constants.
 3. After all four cases have been simulated and processed, run:
 
 ```sh
-python scripts/analyze\_results.py
+python scripts/analyze_results.py
 ```
 
-Comparison results are saved in `Outputs/Task2\_Comparison/`, including `zip\_comparison.csv` and plots of daily demand, source-to-service power and service voltage.
+Comparison results are saved in `Outputs/Task2_Comparison/`, including `zip_comparison.csv` and plots of daily demand, source-to-service power and service voltage.
 
 ## 6\. Compare Transformer Ratings 
 
 Complete Task 2 first, since the sizing script uses the 400 kVA baseline results.
 
-1. Set `TRANSFORMER\_KVA=10` in `constants.glm` and run all four ZIP cases.
-2. Repeat with `TRANSFORMER\_KVA=15`.
-3. For every run, update `OUTPUT\_DIR` to match the ZIP case and transformer rating. For example:
+1. Set `TRANSFORMER_KVA=10` in `constants.glm` and run all four ZIP cases.
+2. Repeat with `TRANSFORMER_KVA=15`.
+3. For every run, update `OUTPUT_DIR` to match the ZIP case and transformer rating. For example:
 
 ```cpp
-#define ZIP\_Z=0.0
-#define ZIP\_I=0.0
-#define ZIP\_P=1.0
-#define CASE\_NAME=constant\_power
-#define OUTPUT\_DIR=Outputs/constant\_power/15kVA
-#define TRANSFORMER\_KVA=15
+#define ZIP_Z=0.0
+#define ZIP_I=0.0
+#define ZIP_P=1.0
+#define CASE_NAME=constant_power
+#define OUTPUT_DIR=Outputs/constant_power/15kVA
+#define TRANSFORMER_KVA=15
 ```
 
-4. Run `gridlabd main.glm` and `python scripts/generate\_plots.py` for each of the eight cases. Keep the other model parameters and demand profiles unchanged.
+4. Run `gridlabd main.glm` and `python scripts/generate_plots.py` for each of the eight cases. Keep the other model parameters and demand profiles unchanged.
 5. Once all eight cases are complete, run:
 
 ```sh
-python scripts/transformer\_sizing.py --ratings 10 15
+python scripts/transformer_sizing.py --ratings 10 15
 ```
 
 Use `--show` to display the comparison figures interactively. To evaluate additional ratings, simulate and process all four ZIP cases for each rating, then include those ratings in the command.
 
 The script checks that transformer-input apparent power does not exceed 100% of nameplate capacity and that all nine monitored service voltages remain within 0.95–1.05 p.u. A candidate must pass all four ZIP cases. Missing or non-convergent runs do not establish a passing result.
 
-Results are saved in `Outputs/Task3\_Transformer\_Sizing/`:
+Results are saved in `Outputs/Task3_Transformer_Sizing/`:
 
 |Output|Description|
 |-|-|
-|`initial\_sizing\_estimate.csv`|Baseline demand and estimated loading|
-|`candidate\_comparison.csv`|Individual ZIP case results|
-|`candidate\_summary.csv`|Overall results for each rating|
-|`limiting\_conditions.csv`|First operating limit violations|
-|`sizing\_recommendation.txt`|Recommended transformer|
+|`initial_sizing_estimate.csv`|Baseline demand and estimated loading|
+|`candidate_comparison.csv`|Individual ZIP case results|
+|`candidate_summary.csv`|Overall results for each rating|
+|`limiting_conditions.csv`|First operating limit violations|
+|`sizing_recommendation.txt`|Recommended transformer|
 |`Plots/`|Loading and service voltage comparisons|
 
 ## 7\. Expected Results
@@ -168,12 +168,12 @@ The sizing workflow is not limited to the 10 kVA and 15 kVA transformers. Any se
 
 1. Select the candidate ratings (for example, 10, 15, 25 and 50 kVA).
 2. Create the corresponding output directories for all four ZIP cases.
-3. Update `TRANSFORMER\_KVA`, `CASE\_NAME`, `OUTPUT\_DIR` and the ZIP fractions in `constants.glm` for each run.
-4. Run GridLAB-D and `generate\_plots.py` for every rating and ZIP combination.
+3. Update `TRANSFORMER_KVA`, `CASE_NAME`, `OUTPUT_DIR` and the ZIP fractions in `constants.glm` for each run.
+4. Run GridLAB-D and `generate_plots.py` for every rating and ZIP combination.
 5. Compare the completed cases using:
 
 ```sh
-python scripts/transformer\_sizing.py --ratings 10 15 25 50
+python scripts/transformer_sizing.py --ratings 10 15 25 50
 ```
 
 The script identifies the smallest verified passing rating among the supplied candidates. Include the next smaller available rating to establish the limiting condition.
@@ -183,10 +183,10 @@ The script identifies the smallest verified passing rating among the supplied ca
 |File|Parameters or configuration to modify|
 |-|-|
 |`constants.glm`|Transformer rating and any shared parameter definitions|
-|`shared\_transformer.glm`|Residential transformer connection type, phases, primary and secondary voltages, per-unit resistance and reactance, and connected nodes|
-|`substation\_transformer.glm`|Upstream transformer rating, voltage ratio, connection type and impedance|
-|`primary\_topology.glm`|Feeder nodes, line connections, phases and network topology|
-|`line\_configs.glm`|Conductor and line impedance configurations|
+|`shared_transformer.glm`|Residential transformer connection type, phases, primary and secondary voltages, per-unit resistance and reactance, and connected nodes|
+|`substation_transformer.glm`|Upstream transformer rating, voltage ratio, connection type and impedance|
+|`primary_topology.glm`|Feeder nodes, line connections, phases and network topology|
+|`line_configs.glm`|Conductor and line impedance configurations|
 |`house1.glm`–`house3.glm`|Residential service connections, loads and water heater parameters|
 |`recorders.glm`|Measurement locations and recorded properties|
 
@@ -201,8 +201,8 @@ Keep topology and other model parameters consistent across candidate runs unless
 * **Command not found:** Check the GridLAB-D and Python PATH settings.
 * **Missing output files:** Confirm the output directory exists and the simulation completed successfully.
 * **Metadata mismatch:** Check the ZIP fractions, case name, transformer rating and output directory, then rerun the affected case and postprocessing.
-* **Missing baseline results:** Complete all four 400 kVA cases and run `analyze\_results.py` before transformer sizing.
-* **Non-convergence:** Investigate the solver error before processing results. Do not use stale output files from a previous run. For a confirmed non-convergent candidate, record `non\_convergent` in `run\_status.txt` in its output directory; remove or update this marker after a successful rerun.
+* **Missing baseline results:** Complete all four 400 kVA cases and run `analyze_results.py` before transformer sizing.
+* **Non-convergence:** Investigate the solver error before processing results. Do not use stale output files from a previous run. For a confirmed non-convergent candidate, record `non_convergent` in `run_status.txt` in its output directory; remove or update this marker after a successful rerun.
 
 ## Acknowledgements
 
