@@ -25,7 +25,7 @@ Run all commands below from the repository root.
 |`main.glm`|Simulation clock, modules, solver and model includes|
 |`constants.glm`|ZIP fractions, transformer rating, output directory and shared parameters|
 |`house1.glm`–`house3.glm`|Residential loads, meters and water heaters|
-|`primary\_topology.glm`|Primary feeder topology|
+|`primary_topology.glm`|Primary feeder topology|
 |`line\_configs.glm`|Line configurations|
 |`substation\_transformer.glm`|Upstream transformer|
 |`shared\_transformer.glm`|Shared residential transformer|
